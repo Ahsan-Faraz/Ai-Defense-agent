@@ -24,7 +24,7 @@ export function Footer() {
           </div>
           {columns.map((col) => (
             <div key={col.title}>
-              <p className="text-xs font-medium tracking-wider text-subtle uppercase">{col.title}</p>
+              <p className="text-xs font-medium tracking-wider text-muted uppercase">{col.title}</p>
               <ul className="mt-4 space-y-2.5">
                 {col.links.map((l) => (
                   <li key={l}>
@@ -38,7 +38,7 @@ export function Footer() {
           ))}
         </div>
 
-        <div className="mt-16 flex flex-col gap-4 border-t border-border py-6 text-xs text-subtle sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-12 flex flex-col gap-4 border-t border-border py-6 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
           <p>© 2026 {siteConfig.name}. All rights reserved.</p>
           <ul className="flex flex-wrap gap-2">
             {compliance.map((c) => (
@@ -58,7 +58,7 @@ export function Footer() {
       {/* oversized wordmark */}
       <p
         aria-hidden
-        className="pointer-events-none -mb-[0.22em] text-center text-[22vw] leading-none font-semibold tracking-[-0.06em] text-surface-2 select-none"
+        className="pointer-events-none -mb-[0.22em] text-center text-[18vw] leading-none font-semibold tracking-[-0.06em] text-surface-2 select-none"
       >
         aegis
       </p>

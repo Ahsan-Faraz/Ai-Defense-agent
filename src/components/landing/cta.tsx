@@ -11,7 +11,7 @@ const deploy = [
 export function Cta() {
   return (
     <section id="cta" className="border-t border-border">
-      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-16 px-6 py-24 sm:py-32 lg:grid-cols-[1.1fr_1fr] lg:items-center [&>*]:min-w-0">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-12 px-6 py-20 md:py-28 lg:grid-cols-[1.1fr_1fr] lg:items-center [&>*]:min-w-0">
         <Reveal>
           <p className="font-mono text-xs text-brand">/ get started</p>
           <h2 className="mt-4 text-4xl leading-[1.04] font-semibold tracking-[-0.035em] sm:text-6xl">
@@ -39,7 +39,7 @@ export function Cta() {
               <span className="rounded-t-md border-x border-t border-border-strong bg-bg px-3 py-1.5 text-fg">app.ts</span>
               <span className="px-3 py-1.5 text-subtle">app.py</span>
             </div>
-            <pre className="overflow-x-auto bg-bg p-5 font-mono text-[13px] leading-7">
+            <pre className="bg-bg p-4 font-mono text-[13px] leading-6 break-words whitespace-pre-wrap sm:overflow-x-auto sm:p-5 sm:leading-7 sm:break-normal sm:whitespace-pre">
               <code>
                 <span className="text-subtle">{"// 1. wrap your existing client\n"}</span>
                 <span className="text-brand-light">import</span>

@@ -61,7 +61,7 @@ export function Sidebar() {
       <aside
         aria-label="Dashboard navigation"
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-white/[0.06] bg-[#0f1012] transition-[transform,width] duration-300 ease-[cubic-bezier(.2,.7,.2,1)]",
+          "fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-white/[0.09] bg-[#0f1012] transition-[transform,width] duration-300 ease-[cubic-bezier(.2,.7,.2,1)]",
           mobileOpen ? "translate-x-0" : "-translate-x-full",
           "lg:sticky lg:top-0 lg:z-auto lg:h-dvh lg:translate-x-0 lg:bg-[rgb(14_15_17/0.72)]",
           collapsed ? "lg:w-[76px]" : "lg:w-64",
@@ -94,14 +94,14 @@ export function Sidebar() {
           ))}
         </nav>
 
-        <div className={cn("glass-rim m-3 rounded-lg border border-white/[0.06] bg-black/25 p-4", collapsed && "lg:hidden")}>
+        <div className={cn("glass-rim m-3 rounded-lg border border-white/[0.09] bg-black/25 p-4", collapsed && "lg:hidden")}>
           <p className="flex items-center gap-2 text-xs font-medium text-fg">
             <span className="size-1.5 rounded-full bg-ok" /> All agents operational
           </p>
           <p className="mt-1 text-xs text-subtle">6 / 6 agents · autonomy 94%</p>
         </div>
 
-        <div className="space-y-1 border-t border-white/[0.06] p-3">
+        <div className="space-y-1 border-t border-white/[0.09] p-3">
           <NavLink item={settingsNav} active={pathname === settingsNav.href} collapsed={collapsed} onNavigate={closeMobile} />
           {collapsed && (
             <button

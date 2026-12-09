@@ -11,7 +11,7 @@ const floating = [
 
 export function GlobeSection() {
   return (
-    <section id="threats" className="relative overflow-hidden py-28">
+    <section id="threats" className="relative overflow-hidden py-20 md:py-24">
       <div className="relative mx-auto max-w-7xl px-6 text-center">
         <Pill className="mx-auto">Live global threat map</Pill>
         <h2 className="mt-5 text-4xl font-medium tracking-tight sm:text-6xl">

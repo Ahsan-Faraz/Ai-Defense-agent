@@ -48,7 +48,7 @@ function Tile({ className, title, meta, children }: { className?: string; title:
 
 export function CommandCenter() {
   return (
-    <section id="command" className="mx-auto max-w-7xl px-6 py-32">
+    <section id="command" className="mx-auto max-w-7xl px-6 py-20 md:py-28">
       <Reveal className="grid gap-8 lg:grid-cols-[1.4fr_1fr] lg:items-end">
         <div>
           <p className="font-mono text-xs text-brand">/ command center</p>
@@ -64,7 +64,7 @@ export function CommandCenter() {
         </p>
       </Reveal>
 
-      <PauseWhenHidden className="mt-14 grid gap-4 lg:grid-cols-6">
+      <PauseWhenHidden className="mt-10 md:mt-12 grid gap-4 lg:grid-cols-6">
         {/* live feed */}
         <Reveal className="lg:col-span-4 lg:row-span-2">
           <Tile

@@ -165,7 +165,7 @@ export function Platform() {
   const s = specimens[active];
 
   return (
-    <section id="platform" className="mx-auto max-w-7xl px-6 py-32">
+    <section id="platform" className="mx-auto max-w-7xl px-6 py-20 md:py-28">
       <Reveal className="grid gap-8 lg:grid-cols-[1.4fr_1fr] lg:items-end">
         <div>
           <p className="font-mono text-xs text-brand">/ threat anatomy</p>
@@ -181,7 +181,7 @@ export function Platform() {
         </p>
       </Reveal>
 
-      <Reveal className="mt-16" delay={100}>
+      <Reveal className="mt-10 md:mt-14" delay={100}>
         <div
           ref={ref}
           onMouseEnter={() => setHover(true)}

@@ -190,7 +190,7 @@ export function DefenseLoop() {
     <section id="how" className="border-y border-border bg-surface/40">
       <div className="mx-auto grid max-w-7xl gap-12 px-6 lg:grid-cols-2 lg:gap-20">
         {/* sticky side */}
-        <div className="pt-32 lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:justify-center lg:pt-0">
+        <div className="pt-20 md:pt-24 lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:justify-center lg:pt-0">
           <p className="font-mono text-xs text-brand">/ how it works</p>
           <h2 className="mt-4 text-4xl leading-[1.05] font-semibold tracking-[-0.03em] sm:text-5xl">
             A defense loop
@@ -203,7 +203,7 @@ export function DefenseLoop() {
         </div>
 
         {/* scrolling steps */}
-        <div className="pb-32 lg:py-[30vh]">
+        <div className="pb-20 md:pb-24 lg:py-[22vh]">
           {steps.map((s, i) => {
             const Artefact = artefacts[i];
             return (
@@ -214,7 +214,7 @@ export function DefenseLoop() {
                 }}
                 data-step={i}
                 className={cn(
-                  "py-12 transition-opacity duration-500 lg:flex lg:min-h-[70vh] lg:flex-col lg:justify-center",
+                  "py-12 transition-opacity duration-500 lg:flex lg:min-h-[48vh] lg:flex-col lg:justify-center",
                   i === active ? "lg:opacity-100" : "lg:opacity-30",
                 )}
               >

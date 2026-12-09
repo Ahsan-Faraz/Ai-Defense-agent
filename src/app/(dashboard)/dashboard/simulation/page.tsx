@@ -36,7 +36,7 @@ export default function SimulationPage() {
         <Card className="overflow-hidden">
           <CardHeader title="Red-team campaigns" icon={<Crosshair className="size-4" />} />
           <table className="w-full table-fixed text-left text-sm">
-            <thead className="text-xs tracking-wider text-subtle uppercase">
+            <thead className="text-xs tracking-wider text-muted uppercase">
               <tr className="border-b border-border">
                 <th className="w-[38%] px-5 py-2.5 font-medium">Campaign</th>
                 <th className="hidden w-[22%] px-3 py-2.5 font-medium 2xl:table-cell">Technique</th>

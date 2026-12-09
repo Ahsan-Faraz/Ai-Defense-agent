@@ -16,7 +16,7 @@ export function Topbar() {
         <Menu className="size-[18px]" />
       </button>
 
-      <label className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-md border border-white/[0.06] bg-black/25 px-3 text-sm text-subtle sm:max-w-sm">
+      <label className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-md border border-white/[0.09] bg-black/25 px-3 text-sm text-subtle sm:max-w-sm">
         <Search className="size-4 shrink-0" />
         <input placeholder="Search detections, assets, agents" className="w-full min-w-0 bg-transparent text-fg outline-none placeholder:text-subtle" />
       </label>

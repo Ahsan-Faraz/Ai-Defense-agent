@@ -8,7 +8,7 @@ export function DetectionsTable({ limit = detections.length, className }: { limi
   return (
     <Panel title="Recent detections" icon={ShieldAlert} className={className} action={<a href="/dashboard/runtime" className="text-xs text-muted hover:text-fg">View all</a>}>
       <table className="mt-3 w-full table-fixed text-left text-sm">
-        <thead className="text-xs tracking-wider text-subtle uppercase">
+        <thead className="text-xs tracking-wider text-muted uppercase">
           <tr className="border-y border-border">
             <th className="w-[38%] px-5 py-2.5 font-medium">Threat</th>
             <th className="hidden w-[22%] px-3 py-2.5 font-medium 2xl:table-cell">Target</th>

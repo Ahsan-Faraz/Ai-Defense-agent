@@ -37,7 +37,7 @@ export default function DashboardPage() {
             <Link
               key={a.label}
               href={a.href}
-              className="group flex items-center gap-2.5 rounded-lg border border-white/[0.06] bg-black/25 px-3 py-2 text-sm text-muted transition-colors hover:border-border-strong hover:text-fg"
+              className="group flex items-center gap-2.5 rounded-lg border border-white/[0.09] bg-black/25 px-3 py-2 text-sm text-muted transition-colors hover:border-border-strong hover:text-fg"
             >
               <span className={`size-1.5 rounded-full ${a.tone}`} />
               <span className="font-medium text-fg tabular-nums">{a.n}</span> {a.label}

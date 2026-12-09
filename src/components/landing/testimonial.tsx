@@ -10,7 +10,7 @@ const results = [
 export function Testimonial() {
   return (
     <section className="border-y border-border">
-      <div className="mx-auto max-w-6xl px-6 py-24 sm:py-32">
+      <div className="mx-auto max-w-6xl px-6 py-20 md:py-28">
         <Reveal>
           <p className="font-mono text-xs text-brand">/ in production</p>
           <blockquote className="mt-8">
@@ -29,7 +29,7 @@ export function Testimonial() {
             </footer>
           </blockquote>
         </Reveal>
-        <Reveal delay={100} className="mt-16 grid gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-3">
+        <Reveal delay={100} className="mt-12 grid gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-3">
           {results.map((r) => (
             <div key={r.value} className="bg-bg p-6 sm:p-8">
               <p className="text-4xl font-medium tracking-[-0.03em] tabular-nums">{r.value}</p>

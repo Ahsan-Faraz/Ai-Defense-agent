@@ -14,11 +14,11 @@
   --color-bg: #0c0d0f;
   --color-surface: #131417;
   --color-surface-2: #1a1c20;
-  --color-border: #24262b;
-  --color-border-strong: #31343a;
+  --color-border: #2c2f35;
+  --color-border-strong: #3c4047;
   --color-fg: #ededee;
-  --color-muted: #9b9ea4;
-  --color-subtle: #878b93;
+  --color-muted: #a6a9af;
+  --color-subtle: #94989f;
 
   /* single accent (cobalt) + supporting neutrals for data */
   --color-brand: #5b7cfa;
@@ -88,7 +88,7 @@ body {
 /* ---------------- Motion ---------------- */
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 96px; /* fixed navbar */
+  scroll-padding-top: 72px; /* fixed navbar */
 }
 
 :root {
@@ -323,9 +323,9 @@ html {
 /* Cards: slightly translucent surface + light rim on the top edge. No blur → cheap. */
 .glass-card {
   background-color: rgb(19 20 23 / 0.78);
-  border: 1px solid rgb(255 255 255 / 0.06);
+  border: 1px solid rgb(255 255 255 / 0.09);
   box-shadow:
-    inset 0 1px 0 0 rgb(255 255 255 / 0.07),
+    inset 0 1px 0 0 rgb(255 255 255 / 0.09),
     0 1px 2px 0 rgb(0 0 0 / 0.35);
 }
 /* Floating chrome (navbars, sidebar, popovers): real frosted glass. Used sparingly. */
@@ -333,7 +333,7 @@ html {
   background-color: rgb(14 15 17 / 0.62);
   -webkit-backdrop-filter: blur(16px) saturate(140%);
   backdrop-filter: blur(16px) saturate(140%);
-  border-color: rgb(255 255 255 / 0.06);
+  border-color: rgb(255 255 255 / 0.1);
 }
 .glass-rim {
   box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.07);
@@ -343,4 +343,18 @@ html {
   background-color: var(--color-bg);
   background-image: radial-gradient(rgb(255 255 255 / 0.045) 1px, transparent 1.2px);
   background-size: 22px 22px;
+}
+
+/* ---------------- Mobile readability ---------------- */
+@media (max-width: 639px) {
+  /* monospace details (ids, times, sources, numbers) read small on phones */
+  .font-mono.text-xs {
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+  }
+  /* table rows get a little more breathing room */
+  td {
+    padding-top: 0.875rem;
+    padding-bottom: 0.875rem;
+  }
 }

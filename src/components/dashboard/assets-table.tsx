@@ -32,7 +32,7 @@ export function AssetsTable() {
     <Card className="overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border p-4">
         <Segmented options={types} value={type} onChange={setType} />
-        <label className="flex items-center gap-2 rounded-md border border-white/[0.06] bg-black/25 px-3 py-1.5 text-sm text-subtle">
+        <label className="flex items-center gap-2 rounded-md border border-white/[0.09] bg-black/25 px-3 py-1.5 text-sm text-subtle">
           <Search className="size-4" />
           <input
             value={q}
@@ -43,7 +43,7 @@ export function AssetsTable() {
         </label>
       </div>
       <table className="w-full table-fixed text-left text-sm">
-        <thead className="text-xs tracking-wider text-subtle uppercase">
+        <thead className="text-xs tracking-wider text-muted uppercase">
           <tr className="border-b border-border">
             <th className="w-[34%] px-5 py-2.5 font-medium">Asset</th>
             <th className="hidden w-[14%] px-3 py-2.5 font-medium xl:table-cell">Environment</th>

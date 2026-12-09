@@ -23,7 +23,7 @@ export default function AgentsPage() {
       <Card className="overflow-hidden">
         <CardHeader title="Agents" icon={<Bot className="size-4" />} />
         <table className="w-full table-fixed text-left text-sm">
-          <thead className="text-xs text-subtle">
+          <thead className="text-xs text-muted">
             <tr className="border-b border-border">
               <th className="w-[44%] px-5 py-2.5 font-medium sm:w-[30%]">Agent</th>
               <th className="hidden px-3 py-2.5 font-medium lg:table-cell">Last action</th>
