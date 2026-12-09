@@ -1,0 +1,120 @@
+"use client";
+
+import { useEffect } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
+import { Logo, LogoMark } from "@/components/logo";
+import { useSidebar } from "@/hooks/use-sidebar";
+import { dashboardNav, settingsNav, type DashboardNavItem } from "@/lib/dashboard-nav";
+import { cn } from "@/lib/utils";
+
+function NavLink({ item, active, collapsed, onNavigate }: { item: DashboardNavItem; active: boolean; collapsed: boolean; onNavigate: () => void }) {
+  const Icon = item.icon;
+  return (
+    <Link
+      href={item.href}
+      onClick={onNavigate}
+      aria-current={active ? "page" : undefined}
+      title={collapsed ? item.label : undefined}
+      className={cn(
+        "group relative flex h-10 items-center gap-3 rounded-lg px-3 text-sm transition-colors",
+        collapsed && "lg:justify-center lg:px-0",
+        active ? "bg-white/[0.06] text-fg" : "text-muted hover:bg-white/[0.04] hover:text-fg",
+      )}
+    >
+      {active && <span className="absolute inset-y-2.5 left-0 w-0.5 rounded-full bg-brand" />}
+      <Icon className={cn("size-[18px] shrink-0", active ? "text-brand" : "text-subtle group-hover:text-muted")} />
+      <span className={cn("truncate", collapsed && "lg:sr-only")}>{item.label}</span>
+    </Link>
+  );
+}
+
+export function Sidebar() {
+  const pathname = usePathname();
+  const { collapsed, mobileOpen, toggleCollapsed, closeMobile } = useSidebar();
+
+  // Esc closes the mobile drawer; Ctrl/⌘+B toggles the rail on desktop.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closeMobile();
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "b") {
+        e.preventDefault();
+        toggleCollapsed();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [closeMobile, toggleCollapsed]);
+
+  return (
+    <>
+      {/* mobile backdrop */}
+      <div
+        onClick={closeMobile}
+        aria-hidden
+        className={cn(
+          "fixed inset-0 z-40 bg-black/60 transition-opacity duration-300 lg:hidden",
+          mobileOpen ? "opacity-100" : "pointer-events-none opacity-0",
+        )}
+      />
+      <aside
+        aria-label="Dashboard navigation"
+        className={cn(
+          "fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-white/[0.06] bg-[#0f1012] transition-[transform,width] duration-300 ease-[cubic-bezier(.2,.7,.2,1)]",
+          mobileOpen ? "translate-x-0" : "-translate-x-full",
+          "lg:sticky lg:top-0 lg:z-auto lg:h-dvh lg:translate-x-0 lg:bg-[rgb(14_15_17/0.72)]",
+          collapsed ? "lg:w-[76px]" : "lg:w-64",
+        )}
+      >
+        <div className={cn("flex h-16 shrink-0 items-center justify-between px-5", collapsed && "lg:justify-center lg:px-0")}>
+          <span className={cn(collapsed && "lg:hidden")}>
+            <Logo href="/" />
+          </span>
+          <Link href="/" className={cn("hidden", collapsed && "lg:block")} aria-label="Aegis AI home">
+            <LogoMark />
+          </Link>
+          <button
+            onClick={toggleCollapsed}
+            className={cn("hidden size-8 place-items-center rounded-md text-subtle hover:bg-white/[0.05] hover:text-fg lg:grid", collapsed && "lg:hidden")}
+            aria-label="Collapse sidebar"
+            title="Collapse (Ctrl+B)"
+          >
+            <PanelLeftClose className="size-[18px]" />
+          </button>
+          <button onClick={closeMobile} className="grid size-8 place-items-center rounded-md text-subtle hover:text-fg lg:hidden" aria-label="Close menu">
+            <X className="size-5" />
+          </button>
+        </div>
+
+        <p className={cn("mt-4 px-6 text-xs font-medium tracking-[0.14em] text-subtle uppercase", collapsed && "lg:sr-only")}>Platform</p>
+        <nav className={cn("mt-2 flex-1 space-y-1 overflow-y-auto px-3", collapsed && "lg:px-3.5")}>
+          {dashboardNav.map((item) => (
+            <NavLink key={item.href} item={item} active={item.href === pathname} collapsed={collapsed} onNavigate={closeMobile} />
+          ))}
+        </nav>
+
+        <div className={cn("glass-rim m-3 rounded-lg border border-white/[0.06] bg-black/25 p-4", collapsed && "lg:hidden")}>
+          <p className="flex items-center gap-2 text-xs font-medium text-fg">
+            <span className="size-1.5 rounded-full bg-ok" /> All agents operational
+          </p>
+          <p className="mt-1 text-xs text-subtle">6 / 6 agents · autonomy 94%</p>
+        </div>
+
+        <div className="space-y-1 border-t border-white/[0.06] p-3">
+          <NavLink item={settingsNav} active={pathname === settingsNav.href} collapsed={collapsed} onNavigate={closeMobile} />
+          {collapsed && (
+            <button
+              onClick={toggleCollapsed}
+              className="hidden h-10 w-full place-items-center rounded-lg text-subtle hover:bg-white/[0.04] hover:text-fg lg:grid"
+              aria-label="Expand sidebar"
+              title="Expand (Ctrl+B)"
+            >
+              <PanelLeftOpen className="size-[18px]" />
+            </button>
+          )}
+        </div>
+      </aside>
+    </>
+  );
+}
