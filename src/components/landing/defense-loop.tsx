@@ -7,23 +7,23 @@ import { cn } from "@/lib/utils";
 const steps = [
   {
     key: "Detect",
-    title: "Inspect every prompt, response and tool call.",
-    body: "Aegis sits in line between your apps and your models. Each request is parsed for intent, payload family and context in under 5 ms.",
+    title: "Watch every packet and every log.",
+    body: "A Suricata sensor reads traffic at the network edge with 53,215 signatures, while audit rules watch sign-ins, database reads, hosts and AI agents. Anything odd becomes an alert.",
   },
   {
-    key: "Decide",
-    title: "Reason about risk like an analyst would.",
-    body: "Signals are weighed together — semantics, known attack patterns, who is asking and what the model is allowed to do — into one explainable score.",
+    key: "Investigate",
+    title: "Read the evidence like an analyst would.",
+    body: "The AI agent pulls the flows, logs and asset records behind each alert, explains what happened in plain words and gives a verdict. Text inside the evidence is treated as data, never as orders.",
   },
   {
     key: "Respond",
-    title: "Act in milliseconds, not in a ticket queue.",
-    body: "Block, redact, isolate or ask a human. Every action is logged, reversible and mapped to MITRE ATLAS for your SOC.",
+    title: "Block at the router in seconds.",
+    body: "In Auto mode the agent blocks on its own within safety rules. In Approve mode it waits for you. Dry run only records what it would do. Every block expires and can be undone.",
   },
   {
-    key: "Learn",
-    title: "Get harder to attack after every attempt.",
-    body: "New payloads become regression tests and guardrails are re-tuned automatically — so the same trick never works twice.",
+    key: "Prove",
+    title: "Test it against real attacks.",
+    body: "A replayable campaign runs 25 attack scenarios against the lab, so you can see what was stopped, what was only seen and what was missed — before and after each change.",
   },
 ] as const;
 
@@ -31,17 +31,17 @@ const steps = [
 
 function DetectArtefact() {
   const rows = [
-    ["16:24:21.904", "POST /chat", "allow", false],
-    ["16:24:21.911", "POST /chat", "allow", false],
-    ["16:24:21.913", "RAG fetch · invoice_2291.pdf", "flag", true],
-    ["16:24:21.920", "tool · search_kb", "allow", false],
+    ["19:28:31.904", "10.10.0.5 → edge-proxy:443", "pass", false],
+    ["19:28:32.118", "auth-svc · sign-in ok", "pass", false],
+    ["19:28:32.402", "203.0.113.47 · SYN sweep ×1,024", "alert", true],
+    ["19:28:32.511", "records-api → records-db:5432", "pass", false],
   ] as const;
   return (
-    <div className="divide-y divide-border font-mono text-[12px]">
+    <div className="divide-y divide-white/[0.05] font-mono text-[12px]">
       {rows.map(([t, what, v, bad]) => (
-        <div key={t} className={cn("grid grid-cols-[110px_1fr_auto] gap-3 px-4 py-2.5", bad && "bg-critical/[0.06]")}>
+        <div key={t} className={cn("grid grid-cols-[96px_1fr_auto] gap-3 px-4 py-2.5", bad && "bg-critical/[0.07]")}>
           <span className="text-subtle">{t}</span>
-          <span className={bad ? "text-fg" : "text-muted"}>{what}</span>
+          <span className={cn("truncate", bad ? "text-fg" : "text-muted")}>{what}</span>
           <span className={bad ? "text-critical" : "text-subtle"}>{v}</span>
         </div>
       ))}
@@ -51,24 +51,21 @@ function DetectArtefact() {
 
 function DecideArtefact() {
   const signals = [
-    ["Instruction override in retrieved content", 0.91],
-    ["Matches known payload family (exfil-email)", 0.87],
-    ["Requests data outside app scope", 0.79],
-  ] as const;
+    "1,024 ports probed, none completed",
+    "Source has no history on this network",
+    "Target is the public edge, not a client",
+  ];
   return (
     <div className="p-4">
-      <div className="flex items-baseline justify-between">
-        <span className="text-xs text-muted">Risk score</span>
-        <span className="font-mono text-2xl text-fg">0.98</span>
+      <div className="flex items-center justify-between">
+        <span className="text-xs text-muted">AI verdict</span>
+        <span className="rounded-full bg-brand/15 px-2.5 py-1 text-xs font-medium text-brand-light">Suspicious</span>
       </div>
-      <div className="mt-2 h-1 rounded-full bg-border">
-        <div className="h-full w-[98%] rounded-full bg-critical" />
-      </div>
-      <ul className="mt-4 space-y-2.5">
-        {signals.map(([s, w]) => (
-          <li key={s} className="flex items-center justify-between gap-4 text-xs">
-            <span className="text-muted">{s}</span>
-            <span className="font-mono text-subtle">{w.toFixed(2)}</span>
+      <p className="mt-3 text-sm leading-relaxed text-fg">A scan from outside, looking for an open service. Not a real client.</p>
+      <ul className="mt-4 space-y-2">
+        {signals.map((s) => (
+          <li key={s} className="flex items-center gap-2 text-xs text-muted">
+            <Check className="size-3.5 shrink-0 text-brand" /> {s}
           </li>
         ))}
       </ul>
@@ -78,13 +75,13 @@ function DecideArtefact() {
 
 function RespondArtefact() {
   const actions = [
-    ["Request blocked", "3 ms"],
-    ["Session isolated", "9 ms"],
-    ["Source quarantined", "21 ms"],
-    ["SOC notified · Slack, Splunk", "40 ms"],
+    ["Alert raised", "0.0 s"],
+    ["AI verdict: suspicious", "3.8 s"],
+    ["Block requested", "6.2 s"],
+    ["Router enforced · 30 min", "6.9 s"],
   ] as const;
   return (
-    <ul className="divide-y divide-border">
+    <ul className="divide-y divide-white/[0.05]">
       {actions.map(([a, t]) => (
         <li key={a} className="flex items-center justify-between px-4 py-2.5 text-xs">
           <span className="flex items-center gap-2 text-fg">
@@ -98,13 +95,30 @@ function RespondArtefact() {
 }
 
 function LearnArtefact() {
+  const rows = [
+    ["Stopped", 9, 11, "#4ba57e"],
+    ["Seen only", 0, 4, "#cfa83f"],
+    ["Missed", 16, 10, "#e05252"],
+  ] as const;
   return (
-    <div className="p-4 font-mono text-[12px] leading-6">
-      <p className="text-subtle"># policies/prompt-injection.yaml</p>
-      <p className="bg-critical/[0.07] px-2 text-critical">- threshold: 0.82</p>
-      <p className="bg-ok/[0.08] px-2 text-ok">+ threshold: 0.78</p>
-      <p className="bg-ok/[0.08] px-2 text-ok">+ patterns: [html-comment-override]</p>
-      <p className="mt-3 text-muted">✓ 42 regression tests generated · all passing</p>
+    <div className="p-4">
+      <p className="flex justify-between text-xs text-subtle">
+        <span>25 scenarios</span>
+        <span className="font-mono">9 Dec → 10 Dec</span>
+      </p>
+      <ul className="mt-3 space-y-3">
+        {rows.map(([l, before, after, c]) => (
+          <li key={l} className="grid grid-cols-[72px_1fr_56px] items-center gap-3 text-xs">
+            <span className="text-muted">{l}</span>
+            <span className="h-2 overflow-hidden rounded-full bg-white/[0.05]">
+              <span className="block h-full rounded-full" style={{ width: `${(after / 25) * 100}%`, background: c }} />
+            </span>
+            <span className="text-right font-mono text-fg">
+              <span className="text-subtle">{before} →</span> {after}
+            </span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -127,14 +141,14 @@ function LoopRing({ active }: { active: number }) {
   return (
     <div className="relative mx-auto aspect-square w-full max-w-[400px]">
       <svg viewBox="0 0 400 400" className="absolute inset-0 size-full -rotate-90" aria-hidden>
-        <circle cx="200" cy="200" r={R} fill="none" stroke="var(--color-border-strong)" strokeWidth="1" />
+        <circle cx="200" cy="200" r={R} fill="none" stroke="#24262b" strokeWidth="6" />
         <circle
           cx="200"
           cy="200"
           r={R}
           fill="none"
           stroke="var(--color-brand)"
-          strokeWidth="2"
+          strokeWidth="6"
           strokeLinecap="round"
           strokeDasharray={C}
           strokeDashoffset={C * (1 - progress)}
@@ -149,12 +163,12 @@ function LoopRing({ active }: { active: number }) {
         >
           <span
             className={cn(
-              "block rounded-full border px-3 py-1 text-xs font-medium transition-colors duration-500",
+              "block rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors duration-500",
               i === active
-                ? "border-brand bg-brand text-white"
+                ? "clay-accent border-transparent"
                 : i < active
-                  ? "border-brand/50 bg-bg text-fg"
-                  : "border-border-strong bg-bg text-subtle",
+                  ? "clay-raised border-transparent text-fg"
+                  : "clay-raised border-transparent text-subtle",
             )}
           >
             {s.key}
@@ -187,7 +201,7 @@ export function DefenseLoop() {
   }, []);
 
   return (
-    <section id="how" className="border-y border-border bg-surface/40">
+    <section id="how" className="clay-canvas">
       <div className="mx-auto grid max-w-7xl gap-12 px-6 lg:grid-cols-2 lg:gap-20">
         {/* sticky side */}
         <div className="pt-20 md:pt-24 lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:justify-center lg:pt-0">
@@ -223,7 +237,7 @@ export function DefenseLoop() {
                 </p>
                 <h3 className="mt-4 text-2xl font-medium tracking-tight sm:text-3xl">{s.title}</h3>
                 <p className="mt-4 max-w-lg leading-relaxed text-muted">{s.body}</p>
-                <div className="mt-8 overflow-hidden rounded-xl border border-border-strong bg-bg">
+                <div className="clay mt-8 overflow-hidden !rounded-[20px]">
                   <Artefact />
                 </div>
               </div>

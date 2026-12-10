@@ -77,7 +77,9 @@ export function BigStat({
   tone,
   icon,
   href,
+  size = "md",
 }: {
+  size?: "md" | "lg";
   label: string;
   hint?: string;
   value: React.ReactNode;
@@ -94,7 +96,8 @@ export function BigStat({
       {hint && <p className="mt-2 text-xs text-subtle">{hint}</p>}
       <p
         className={cn(
-          "mt-auto pt-6 text-5xl leading-none font-extralight tracking-[-0.04em] tabular-nums sm:text-[3.5rem]",
+          "mt-auto pt-6 leading-none font-extralight tracking-[-0.04em] tabular-nums",
+          size === "lg" ? "text-6xl sm:text-7xl xl:text-[5.5rem]" : "text-5xl sm:text-[3.5rem]",
           tone === "warn" && "text-high",
           tone === "ok" && "text-ok",
           tone === "bad" && "text-critical",
@@ -104,7 +107,7 @@ export function BigStat({
       </p>
     </>
   );
-  const cls = "clay flex min-h-[156px] min-w-0 flex-col p-5";
+  const cls = cn("clay flex min-w-0 flex-col", size === "lg" ? "min-h-[180px] p-5 sm:min-h-[210px] sm:p-6" : "min-h-[156px] p-5");
   return href ? (
     <Link href={href} className={cn(cls, "clay-lift")}>
       {body}

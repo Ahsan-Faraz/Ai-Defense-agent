@@ -3,8 +3,8 @@ import { Logo } from "@/components/logo";
 import { siteConfig } from "@/lib/site-config";
 
 const columns = [
-  { title: "Platform", links: ["Runtime protection", "Model scanning", "Agent guardrails", "Red teaming", "Threat intelligence"] },
-  { title: "Resources", links: ["Documentation", "AI threat report 2026", "MITRE ATLAS guide", "Changelog", "Status"] },
+  { title: "Product", links: ["Network sensor", "AI investigation", "Router response", "Attack campaigns", "Dashboard"] },
+  { title: "Resources", links: ["Documentation", "Deployment guide", "Detection rules", "Changelog", "Status"] },
   { title: "Company", links: ["About", "Careers", "Security", "Contact"] },
 ];
 

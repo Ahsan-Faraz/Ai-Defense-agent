@@ -10,10 +10,10 @@ const brands: { name: string; className: string }[] = [
 
 export function TrustBar() {
   return (
-    <section aria-label="Customers" className="border-b border-border">
+    <section aria-label="Customers">
       <div className="mx-auto flex max-w-7xl flex-col items-center gap-8 px-6 py-12 lg:flex-row lg:gap-12">
         <p className="shrink-0 text-center text-sm text-subtle lg:max-w-44 lg:text-left">
-          Protecting production AI at security-first teams
+          Guarding networks at security-first teams
         </p>
         <ul className="grid w-full grid-cols-2 items-center gap-x-6 gap-y-8 sm:grid-cols-3 lg:flex lg:justify-between">
           {brands.map((b) => (
