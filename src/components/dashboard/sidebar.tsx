@@ -6,7 +6,10 @@ import { usePathname } from "next/navigation";
 import { PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
 import { Logo, LogoMark } from "@/components/logo";
 import { useSidebar } from "@/hooks/use-sidebar";
-import { dashboardNav, settingsNav, type DashboardNavItem } from "@/lib/dashboard-nav";
+import { useHeartbeat } from "@/components/alpha/live";
+import { modeInfo } from "@/data/alpha";
+import { useAlpha } from "@/hooks/use-alpha";
+import { dashboardNav, type DashboardNavItem } from "@/lib/dashboard-nav";
 import { cn } from "@/lib/utils";
 
 function NavLink({ item, active, collapsed, onNavigate }: { item: DashboardNavItem; active: boolean; collapsed: boolean; onNavigate: () => void }) {
@@ -33,6 +36,8 @@ function NavLink({ item, active, collapsed, onNavigate }: { item: DashboardNavIt
 export function Sidebar() {
   const pathname = usePathname();
   const { collapsed, mobileOpen, toggleCollapsed, closeMobile } = useSidebar();
+  const alpha = useAlpha();
+  const hb = useHeartbeat();
 
   // Esc closes the mobile drawer; Ctrl/⌘+B toggles the rail on desktop.
   useEffect(() => {
@@ -87,7 +92,7 @@ export function Sidebar() {
           </button>
         </div>
 
-        <p className={cn("mt-4 px-6 text-xs font-medium tracking-[0.14em] text-subtle uppercase", collapsed && "lg:sr-only")}>Platform</p>
+        <p className={cn("mt-4 px-6 text-xs font-medium tracking-[0.14em] text-subtle uppercase", collapsed && "lg:sr-only")}>Alpha Shield</p>
         <nav className={cn("mt-2 flex-1 space-y-1 overflow-y-auto px-3", collapsed && "lg:px-3.5")}>
           {dashboardNav.map((item) => (
             <NavLink key={item.href} item={item} active={item.href === pathname} collapsed={collapsed} onNavigate={closeMobile} />
@@ -95,25 +100,27 @@ export function Sidebar() {
         </nav>
 
         <div className={cn("glass-rim m-3 rounded-lg border border-white/[0.09] bg-black/25 p-4", collapsed && "lg:hidden")}>
-          <p className="flex items-center gap-2 text-xs font-medium text-fg">
-            <span className="size-1.5 rounded-full bg-ok" /> All agents operational
+          <p className={cn("flex items-center gap-2 text-xs font-medium", hb.stalled ? "text-critical" : "text-fg")}>
+            <span className={cn("size-1.5 rounded-full", hb.stalled ? "bg-critical" : "bg-ok")} />
+            {hb.stalled ? "Agent stalled" : "Agent watching"}
           </p>
-          <p className="mt-1 text-xs text-subtle">6 / 6 agents · autonomy 94%</p>
+          <p className="mt-1 text-xs text-subtle">
+            {modeInfo[alpha.mode].label} mode · {alpha.kpis.blocked} blocked · {alpha.kpis.pending} pending
+          </p>
         </div>
 
-        <div className="space-y-1 border-t border-white/[0.09] p-3">
-          <NavLink item={settingsNav} active={pathname === settingsNav.href} collapsed={collapsed} onNavigate={closeMobile} />
-          {collapsed && (
+        {collapsed && (
+          <div className="hidden border-t border-white/[0.09] p-3 lg:block">
             <button
               onClick={toggleCollapsed}
-              className="hidden h-10 w-full place-items-center rounded-lg text-subtle hover:bg-white/[0.04] hover:text-fg lg:grid"
+              className="grid h-10 w-full place-items-center rounded-lg text-subtle hover:bg-white/[0.04] hover:text-fg"
               aria-label="Expand sidebar"
               title="Expand (Ctrl+B)"
             >
               <PanelLeftOpen className="size-[18px]" />
             </button>
-          )}
-        </div>
+          </div>
+        )}
       </aside>
     </>
   );

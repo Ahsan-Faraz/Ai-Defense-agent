@@ -18,12 +18,12 @@ export function Topbar() {
 
       <label className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-md border border-white/[0.09] bg-black/25 px-3 text-sm text-subtle sm:max-w-sm">
         <Search className="size-4 shrink-0" />
-        <input placeholder="Search detections, assets, agents" className="w-full min-w-0 bg-transparent text-fg outline-none placeholder:text-subtle" />
+        <input placeholder="Search alerts, IPs, assets" className="w-full min-w-0 bg-transparent text-fg outline-none placeholder:text-subtle" />
       </label>
 
       <div className="ml-auto flex items-center gap-2 sm:gap-3">
         <button className="hidden h-9 items-center gap-2 rounded-md border border-border px-3 text-xs text-muted hover:text-fg md:flex">
-          <CalendarDays className="size-3.5" /> Last 7 days
+          <CalendarDays className="size-3.5" /> Lab run · 10 Dec 2026
         </button>
         <button className="relative grid size-9 place-items-center rounded-md border border-border text-muted hover:text-fg" aria-label="Notifications">
           <Bell className="size-4" />
