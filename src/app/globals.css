@@ -424,9 +424,8 @@ a.clay-raised:active {
   background-color: color-mix(in srgb, var(--tone, #5b7cfa) 18%, #1f2025);
   color: var(--tone, #5b7cfa);
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.1),
-    inset 0 -2px 5px rgb(0 0 0 / 0.35),
-    0 6px 14px -8px color-mix(in srgb, var(--tone, #5b7cfa) 60%, transparent);
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    inset 0 -2px 4px rgb(0 0 0 / 0.25);
 }
 .clay-lift {
   transition:
@@ -437,37 +436,19 @@ a.clay-raised:active {
   transform: translateY(-2px);
 }
 
-/* Agent status pipeline: a pulse travels detect → enforce (transform only) */
-.pipe-run {
-  animation: pipe-run 3.2s var(--ease-out-soft) infinite;
-  will-change: transform;
-}
-@keyframes pipe-run {
-  0% {
-    transform: translateX(0);
-    opacity: 0;
-  }
-  10% {
-    opacity: 1;
-  }
-  85% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateX(100%);
-    opacity: 0;
+/* ---------------- Keyboard focus ----------------
+   Clay surfaces have no borders, so focus needs its own clear ring. */
+@layer base {
+  /* in a layer so utilities such as outline-none still win */
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
   }
 }
-.orb-ring {
-  animation: orb-ring 2.8s ease-out infinite;
+g[role="button"]:focus-visible {
+  outline: none;
 }
-@keyframes orb-ring {
-  from {
-    transform: scale(0.8);
-    opacity: 0.55;
-  }
-  to {
-    transform: scale(1.5);
-    opacity: 0;
-  }
+g[role="button"]:focus-visible .node-box {
+  stroke: #5b7cfa;
+  stroke-width: 2.5;
 }

@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AgentStatus } from "@/components/alpha/live";
 import { PageTitle, Widget } from "@/components/alpha/ui";
 import { eventInfo, modeInfo, ruleInfo, type Mode } from "@/data/alpha";
-import { ago, clock, commands, countdown, useAlpha } from "@/hooks/use-alpha";
+import { ago, clock, commands, countdown, restore, snapshot, useAlpha } from "@/hooks/use-alpha";
+import { toast } from "@/hooks/use-ui";
 import { cn } from "@/lib/utils";
 
 /* One calm palette: cobalt = the agent acting, amber = waiting on a human,
@@ -19,10 +20,26 @@ const toneDot = {
 
 const modes = Object.keys(modeInfo) as Mode[];
 
+/** Run an operator command and offer Undo in a toast. */
+function run(message: string, fn: () => void) {
+  const snap = snapshot();
+  fn();
+  toast(message, () => {
+    restore(snap, message);
+    toast("Undone");
+  });
+}
+
 export function ResponseView() {
   const s = useAlpha();
   const live = s.now !== null;
   const flagged = s.blocks.filter((b) => b.review_flagged).length;
+  const [confirmAuto, setConfirmAuto] = useState(false);
+  const chooseMode = (m: Mode) => {
+    if (m === s.mode) return;
+    if (m === "auto") return setConfirmAuto(true);
+    run(`Switched to ${modeInfo[m].label} mode`, () => commands.setMode(m));
+  };
 
   return (
     <div className="mx-auto max-w-[1600px] space-y-5">
@@ -42,7 +59,7 @@ export function ResponseView() {
                   key={m}
                   role="radio"
                   aria-checked={on}
-                  onClick={() => commands.setMode(m)}
+                  onClick={() => chooseMode(m)}
                   className={cn("h-10 rounded-full text-sm transition-colors", on ? "clay-accent font-medium" : "text-muted hover:text-fg")}
                 >
                   {modeInfo[m].label}
@@ -80,10 +97,10 @@ export function ResponseView() {
                       </p>
                     </div>
                     <div className="flex gap-2">
-                      <button onClick={() => commands.reject(p.id)} className="clay-raised h-10 rounded-full px-4 text-sm text-muted hover:text-fg">
+                      <button onClick={() => run(`Rejected block for ${p.ip}`, () => commands.reject(p.id))} className="clay-raised h-10 rounded-full px-4 text-sm text-muted hover:text-fg">
                         Reject
                       </button>
-                      <button onClick={() => commands.approve(p.id)} className="clay-accent h-10 rounded-full px-5 text-sm font-medium">
+                      <button onClick={() => run(`Blocked ${p.ip} for ${Math.round(p.ttl_seconds / 60)} min`, () => commands.approve(p.id))} className="clay-accent h-10 rounded-full px-5 text-sm font-medium">
                         Approve block
                       </button>
                     </div>
@@ -119,7 +136,7 @@ export function ResponseView() {
                         </p>
                       </div>
                       <span className={cn("shrink-0 font-mono text-sm tabular-nums", ending ? "text-high" : "text-muted")}>{countdown(left)}</span>
-                      <button onClick={() => commands.unblock(b.ip)} className="clay-raised h-9 shrink-0 rounded-full px-3.5 text-xs text-muted hover:text-fg">
+                      <button onClick={() => run(`Unblocked ${b.ip}`, () => commands.unblock(b.ip))} className="clay-raised h-9 shrink-0 rounded-full px-3.5 text-xs text-muted hover:text-fg">
                         Unblock
                       </button>
                     </div>
@@ -159,6 +176,45 @@ export function ResponseView() {
           </ol>
         </Widget>
       </div>
+
+      {confirmAuto && (
+        <ConfirmDialog
+          title="Let the agent block on its own?"
+          body="In Auto mode the agent blocks attackers without asking, within the safety rules. Declared assets and medium signals are still held for you."
+          confirm="Switch to Auto"
+          onCancel={() => setConfirmAuto(false)}
+          onConfirm={() => {
+            setConfirmAuto(false);
+            run("Switched to Auto mode", () => commands.setMode("auto"));
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+function ConfirmDialog({ title, body, confirm, onCancel, onConfirm }: { title: string; body: string; confirm: string; onCancel: () => void; onConfirm: () => void }) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onCancel();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onCancel]);
+  return (
+    <div className="fixed inset-0 z-[70] grid place-items-center bg-black/60 p-4" onClick={onCancel}>
+      <div role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" className="clay w-full max-w-md p-6" onClick={(e) => e.stopPropagation()}>
+        <h2 id="confirm-title" className="text-lg font-medium text-fg">
+          {title}
+        </h2>
+        <p className="mt-2 text-sm leading-relaxed text-muted">{body}</p>
+        <div className="mt-6 flex justify-end gap-2">
+          <button autoFocus onClick={onCancel} className="clay-raised h-10 rounded-full px-4 text-sm text-muted hover:text-fg">
+            Cancel
+          </button>
+          <button onClick={onConfirm} className="clay-accent h-10 rounded-full px-5 text-sm font-medium">
+            {confirm}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
@@ -171,11 +227,16 @@ function Blacklist({ list }: { list: string[] }) {
       <form
         onSubmit={(e) => {
           e.preventDefault();
+          const snap = snapshot();
+          const entry = value.trim();
           const err = commands.addBlacklist(value);
           setError(err);
-          if (!err) setValue("");
+          if (!err) {
+            setValue("");
+            toast(`Added ${entry} to the blacklist`, () => restore(snap, `blacklist ${entry}`));
+          }
         }}
-        className="clay-well flex gap-1.5 rounded-full p-1.5"
+        className="clay-well flex gap-1.5 rounded-full p-1.5 focus-within:shadow-[inset_0_0_0_1.5px_rgb(91_124_250/0.6)]"
       >
         <input
           value={value}
@@ -194,7 +255,7 @@ function Blacklist({ list }: { list: string[] }) {
           <li key={ip} className="clay-raised flex items-center gap-1 rounded-full py-1 pr-1 pl-4">
             <span className="font-mono text-sm text-fg">{ip}</span>
             <button
-              onClick={() => commands.removeBlacklist(ip)}
+              onClick={() => run(`Removed ${ip} from the blacklist`, () => commands.removeBlacklist(ip))}
               className="rounded-full px-2.5 py-1 text-xs text-subtle hover:bg-white/[0.06] hover:text-fg"
               aria-label={`Remove ${ip} from the blacklist`}
             >

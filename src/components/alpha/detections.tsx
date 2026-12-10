@@ -6,12 +6,15 @@ import { Ban, Check, ChevronRight, Clock, Cpu, FileSearch, HelpCircle, Lightbulb
 import { IdChip } from "@/components/alpha/live";
 import { PageTitle, RuleTag, SeverityTag, SideLabel, VerdictTag } from "@/components/alpha/ui";
 import { Segmented } from "@/components/dashboard/segmented";
-import { ruleInfo, type Alert } from "@/data/alpha";
+import { assessmentInfo, ruleInfo, type Alert, type Assessment } from "@/data/alpha";
 import { ago, clock, useAlpha } from "@/hooks/use-alpha";
+import { setSearch, useSearch } from "@/hooks/use-ui";
 import { cn, formatNumber } from "@/lib/utils";
 
 const sevFilters = ["all", "high", "medium", "low"] as const;
 const sourceFilters = ["all", "network", "audit"] as const;
+const PAGE = 12;
+type VerdictFilter = "any" | Assessment | "none";
 
 export function DetectionsView() {
   const s = useAlpha();
@@ -21,23 +24,65 @@ export function DetectionsView() {
   const pathname = usePathname();
   const [sev, setSev] = useState<(typeof sevFilters)[number]>("all");
   const [source, setSource] = useState<(typeof sourceFilters)[number]>("all");
+  const [verdict, setVerdict] = useState<VerdictFilter>("any");
+  const [page, setPage] = useState(0);
+  const q = useSearch().trim().toLowerCase();
   const selectedId = params.get("alert");
   const selected = s.alerts.find((a) => a.incident_id === selectedId) ?? null;
 
   const open = (a: Alert) => router.replace(`${pathname}?alert=${encodeURIComponent(a.incident_id)}`, { scroll: false });
   const close = useCallback(() => router.replace(pathname, { scroll: false }), [router, pathname]);
 
-  const rows = s.alerts.filter((a) => (sev === "all" || a.severity === sev) && (source === "all" || ruleInfo[a.rule_id].side === source));
+  const matches = (a: Alert) =>
+    !q ||
+    [a.src_ip, a.dst, a.observation, a.rule_id, ruleInfo[a.rule_id].name, ...a.asset_ids].some((f) => f.toLowerCase().includes(q));
+  const rows = s.alerts.filter(
+    (a) =>
+      (sev === "all" || a.severity === sev) &&
+      (source === "all" || ruleInfo[a.rule_id].side === source) &&
+      (verdict === "any" || (verdict === "none" ? !a.investigation : a.investigation?.assessment === verdict)) &&
+      matches(a),
+  );
+  const pages = Math.max(1, Math.ceil(rows.length / PAGE));
+  const current = Math.min(page, pages - 1);
+  const visible = rows.slice(current * PAGE, current * PAGE + PAGE);
+  const filter = <T,>(fn: (v: T) => void) => (v: T) => {
+    fn(v);
+    setPage(0);
+  };
 
   return (
     <div className="mx-auto max-w-[1600px] space-y-5">
       <PageTitle title="Detections" description="Every alert from the sensor and audit rules, with the AI's read of it. Open one to see the evidence." />
 
       <div className="flex flex-wrap items-center gap-2">
-        <Segmented options={sevFilters} value={sev} onChange={setSev} />
-        <Segmented options={sourceFilters} value={source} onChange={setSource} />
+        <Segmented options={sevFilters} value={sev} onChange={filter(setSev)} />
+        <Segmented options={sourceFilters} value={source} onChange={filter(setSource)} />
+        <label className="clay-well relative inline-flex h-[38px] items-center rounded-full pr-3 pl-4 text-xs text-muted focus-within:shadow-[inset_0_0_0_1.5px_rgb(91_124_250/0.6)]">
+          <span className="sr-only">AI verdict</span>
+          <select
+            value={verdict}
+            onChange={(e) => filter(setVerdict)(e.target.value as VerdictFilter)}
+            className="cursor-pointer appearance-none bg-transparent pr-5 text-fg outline-none [&>option]:bg-[#18191d]"
+          >
+            <option value="any">Any AI verdict</option>
+            {(Object.keys(assessmentInfo) as Assessment[]).map((k) => (
+              <option key={k} value={k}>
+                {assessmentInfo[k].label}
+              </option>
+            ))}
+            <option value="none">Not investigated</option>
+          </select>
+          <ChevronRight className="pointer-events-none absolute right-3 size-3.5 rotate-90 text-subtle" />
+        </label>
+        {q && (
+          <button onClick={() => setSearch("")} className="clay-raised inline-flex h-[38px] items-center gap-2 rounded-full px-4 text-xs text-muted hover:text-fg">
+            Search: <span className="max-w-[140px] truncate text-fg">{q}</span>
+            <X className="size-3.5" />
+          </button>
+        )}
         <span className="ml-auto text-xs text-subtle tabular-nums">
-          {rows.length} of {s.alerts.length} shown · last 100 kept
+          {rows.length} of {s.alerts.length} alerts
         </span>
       </div>
 
@@ -54,7 +99,7 @@ export function DetectionsView() {
             </tr>
           </thead>
           <tbody className="[&>tr]:border-t [&>tr]:border-white/[0.05]">
-            {rows.map((a) => (
+            {visible.map((a) => (
               <tr
                 key={a.incident_id}
                 onClick={() => open(a)}
@@ -91,12 +136,38 @@ export function DetectionsView() {
             {rows.length === 0 && (
               <tr>
                 <td colSpan={6} className="px-5 py-12 text-center text-sm text-subtle">
-                  No alerts match these filters.
+                  No alerts match these filters{q ? ` or the search “${q}”` : ""}.
                 </td>
               </tr>
             )}
           </tbody>
         </table>
+        {rows.length > PAGE && (
+          <nav aria-label="Pages" className="flex items-center justify-between gap-3 border-t border-white/[0.05] px-4 py-3 sm:px-6">
+            <span className="text-xs text-subtle tabular-nums">
+              {current * PAGE + 1}–{Math.min(rows.length, current * PAGE + PAGE)} of {rows.length}
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => setPage(current - 1)}
+                disabled={current === 0}
+                className="clay-raised h-9 rounded-full px-4 text-xs text-muted hover:text-fg disabled:pointer-events-none disabled:opacity-40"
+              >
+                Previous
+              </button>
+              <span className="px-1 text-xs text-subtle tabular-nums">
+                {current + 1} / {pages}
+              </span>
+              <button
+                onClick={() => setPage(current + 1)}
+                disabled={current >= pages - 1}
+                className="clay-raised h-9 rounded-full px-4 text-xs text-muted hover:text-fg disabled:pointer-events-none disabled:opacity-40"
+              >
+                Next
+              </button>
+            </div>
+          </nav>
+        )}
       </section>
 
       <AlertDrawer alert={selected} onClose={close} live={live} />

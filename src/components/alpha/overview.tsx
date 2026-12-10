@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { Activity, Ban, BellRing, ChevronRight, Clock3, FolderKanban, Radar, ShieldCheck, Sparkles, Swords, Timer } from "lucide-react";
+import { Activity, ArrowRight, Ban, BellRing, ChevronRight, Clock3, FolderKanban, Radar, ShieldCheck, Sparkles, Swords, Timer } from "lucide-react";
 import { AlertActivityChart } from "@/components/alpha/activity-chart";
-import { AgentHero } from "@/components/alpha/agent-hero";
+import { AgentStatus } from "@/components/alpha/live";
 import { BigStat, Donut, Legend, PageTitle, SeverityTag, VerdictTag, Widget, WidgetLink } from "@/components/alpha/ui";
 import {
   assessmentInfo,
@@ -32,8 +32,8 @@ export function OverviewView() {
   s.alerts.forEach((a) => byRule.set(a.rule_id, (byRule.get(a.rule_id) ?? 0) + 1));
   const ruleRows = [...byRule.entries()].sort((a, b) => b[1] - a[1]);
   const detectorData = [
-    ...ruleRows.slice(0, 4).map(([r, n], i) => ({ label: ruleInfo[r].name, value: n, color: detectorColors[i] })),
-    ...(ruleRows.length > 4 ? [{ label: "Other detectors", value: ruleRows.slice(4).reduce((t, [, n]) => t + n, 0), color: detectorColors[4] }] : []),
+    ...ruleRows.slice(0, 4).map(([r, n], i) => ({ label: ruleInfo[r].short, value: n, color: detectorColors[i] })),
+    ...(ruleRows.length > 4 ? [{ label: "Other", value: ruleRows.slice(4).reduce((t, [, n]) => t + n, 0), color: detectorColors[4] }] : []),
   ];
 
   // AI verdicts
@@ -52,9 +52,27 @@ export function OverviewView() {
 
   return (
     <div className="mx-auto max-w-[1600px] space-y-5">
-      <PageTitle title="Overview" description="What was detected, what was done about it, and what the AI concluded." />
+      <PageTitle title="Overview" description="What was detected, what was done about it, and what the AI concluded.">
+        <AgentStatus />
+      </PageTitle>
 
-      <AgentHero attention={attention} />
+      {/* attention */}
+      <section aria-label="Needs your attention" className="clay flex flex-col gap-3 !rounded-[28px] p-4 sm:flex-row sm:items-center sm:gap-2 sm:p-2.5 sm:pl-6">
+        <p className="shrink-0 text-sm font-medium text-fg sm:mr-3">Needs your attention</p>
+        <div className="grid flex-1 gap-2 sm:flex sm:flex-wrap">
+          {attention.map((a) => (
+            <Link
+              key={a.label}
+              href={a.href}
+              className="clay-raised group flex items-center gap-2.5 rounded-full px-4 py-2.5 text-sm text-muted hover:text-fg"
+            >
+              <span className={`size-1.5 rounded-full ${a.tone}`} />
+              <span className="font-medium text-fg tabular-nums">{a.n}</span> {a.label}
+              <ArrowRight className="ml-auto size-3.5 text-subtle transition-transform group-hover:translate-x-0.5 sm:ml-1" />
+            </Link>
+          ))}
+        </div>
+      </section>
 
       {/* KPI strip */}
       <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-6">

@@ -87,21 +87,21 @@ export function BigStat({
 }) {
   const body = (
     <>
-      <p className="text-sm font-medium text-fg">{label}</p>
-      {hint && <p className="mt-0.5 text-xs text-subtle">{hint}</p>}
-      <div className="mt-auto flex items-end justify-between gap-2 pt-6">
-        <p
-          className={cn(
-            "text-5xl leading-none font-extralight tracking-[-0.04em] tabular-nums sm:text-[3.5rem]",
-            tone === "warn" && "text-high",
-            tone === "ok" && "text-ok",
-            tone === "bad" && "text-critical",
-          )}
-        >
-          {value}
-        </p>
+      <div className="flex items-center gap-2.5">
         {icon && <Pebble icon={icon} tone={toneColor[tone ?? "brand"]} size="sm" />}
+        <p className="min-w-0 text-sm leading-tight font-medium text-fg">{label}</p>
       </div>
+      {hint && <p className="mt-2 text-xs text-subtle">{hint}</p>}
+      <p
+        className={cn(
+          "mt-auto pt-6 text-5xl leading-none font-extralight tracking-[-0.04em] tabular-nums sm:text-[3.5rem]",
+          tone === "warn" && "text-high",
+          tone === "ok" && "text-ok",
+          tone === "bad" && "text-critical",
+        )}
+      >
+        {value}
+      </p>
     </>
   );
   const cls = "clay flex min-h-[156px] min-w-0 flex-col p-5";

@@ -142,6 +142,32 @@ export function useAlpha() {
   return useSyncExternalStore(subscribe, () => state, () => serverState);
 }
 
+/* ---------------- undo support ---------------- */
+
+type Snapshot = Pick<LiveState, "mode" | "pending" | "blocks" | "blacklist" | "attackers"> & { kpiPending: number; kpiBlocked: number };
+
+/** Capture what an operator command can change, so a toast can undo it. */
+export function snapshot(): Snapshot {
+  return {
+    mode: state.mode,
+    pending: state.pending,
+    blocks: state.blocks,
+    blacklist: state.blacklist,
+    attackers: state.attackers,
+    kpiPending: state.kpis.pending,
+    kpiBlocked: state.kpis.blocked,
+  };
+}
+
+export function restore(snap: Snapshot, label: string) {
+  const { kpiPending, kpiBlocked, ...rest } = snap;
+  set({
+    ...rest,
+    kpis: { ...state.kpis, pending: kpiPending, blocked: kpiBlocked },
+    actions: [act("undone", undefined, label), ...state.actions],
+  });
+}
+
 /* ---------------- operator commands (POST /api/command) ---------------- */
 
 export const commands = {

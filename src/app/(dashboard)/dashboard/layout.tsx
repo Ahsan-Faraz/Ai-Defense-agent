@@ -1,4 +1,5 @@
 import { Sidebar } from "@/components/dashboard/sidebar";
+import { Toaster } from "@/components/dashboard/toaster";
 import { Topbar } from "@/components/dashboard/topbar";
 
 export default function DashboardLayout({ children }: LayoutProps<"/dashboard">) {
@@ -11,6 +12,7 @@ export default function DashboardLayout({ children }: LayoutProps<"/dashboard">)
           {children}
         </main>
       </div>
+      <Toaster />
     </div>
   );
 }

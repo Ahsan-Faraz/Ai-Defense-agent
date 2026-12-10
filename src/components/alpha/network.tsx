@@ -198,11 +198,11 @@ function MapSvg({
 }) {
   const reduced = useReducedMotion();
   const h = orientation === "h";
-  const W = h ? 1000 : 420;
-  const nodeW = h ? 184 : 122;
-  const nodeH = h ? 54 : 48;
+  const W = h ? 1000 : 340;
+  const nodeW = h ? 184 : 155;
+  const nodeH = h ? 54 : 52;
   const colW = 232;
-  const rowH = 132;
+  const perRow = 2; // phones: two machines per line keeps text large
   const maxOutsiders = h ? 3 : 2;
 
   const perZone = zones.map((z) => {
@@ -214,18 +214,24 @@ function MapSvg({
     return list;
   });
 
+  // vertical lanes grow with the number of node rows
+  const laneH = perZone.map((list) => 58 + Math.ceil(list.length / perRow) * 62);
+  const laneTop = laneH.map((_, i) => 8 + laneH.slice(0, i).reduce((t, x) => t + x + 12, 0));
+
   const nodes: Node[] = [];
   perZone.forEach((list, zi) => {
     list.forEach((n, i) => {
       if (h) {
         nodes.push({ ...n, x: 15 + zi * (colW + 14) + colW / 2, y: 108 + i * 70 });
       } else {
-        const total = list.length * nodeW + (list.length - 1) * 8;
-        nodes.push({ ...n, x: (W - total) / 2 + nodeW / 2 + i * (nodeW + 8), y: 14 + zi * rowH + 78 });
+        const row = Math.floor(i / perRow);
+        const inRow = Math.min(perRow, list.length - row * perRow);
+        const total = inRow * nodeW + (inRow - 1) * 10;
+        nodes.push({ ...n, x: (W - total) / 2 + nodeW / 2 + (i % perRow) * (nodeW + 10), y: laneTop[zi] + 56 + row * 62 + nodeH / 2 });
       }
     });
   });
-  const H = h ? 540 : 14 + zones.length * rowH;
+  const H = h ? 540 : laneTop[laneTop.length - 1] + laneH[laneH.length - 1] + 8;
   const byId = (id: string) => nodes.find((n) => n.id === id);
 
   const path = (l: Link) => {
@@ -266,9 +272,9 @@ function MapSvg({
       {/* zone lanes */}
       {zones.map((z, zi) => {
         const x = h ? 15 + zi * (colW + 14) : 6;
-        const y = h ? 14 : 14 + zi * rowH;
+        const y = h ? 14 : laneTop[zi];
         const w = h ? colW : W - 12;
-        const hh = h ? 400 : rowH - 12;
+        const hh = h ? 400 : laneH[zi];
         const EyeIcon = z.watched ? Eye : EyeOff;
         const pillW = z.watched ? 88 : 70;
         return (
@@ -339,8 +345,8 @@ function MapSvg({
         const isSel = selected === n.id;
         const linked = allLinks.some((l) => (l[0] === selected && l[1] === n.id) || (l[1] === selected && l[0] === n.id));
         const dim = selected !== null && !isSel && !linked;
-        const label = h ? n.id : n.id.length > 11 ? `${n.id.slice(0, 10)}…` : n.id;
-        const box = h ? 34 : 28;
+        const label = h || n.id.length <= 13 ? n.id : `${n.id.slice(0, 12)}…`;
+        const box = h ? 34 : 32;
         return (
           <g
             key={n.id}
@@ -366,16 +372,17 @@ function MapSvg({
               width={nodeW}
               height={nodeH}
               rx={h ? 16 : 14}
+              className="node-box"
               fill={n.blocked ? "#251719" : "#212227"}
               stroke={isSel ? "#5b7cfa" : n.blocked ? "rgb(224 82 82 / 0.55)" : "transparent"}
               strokeWidth="1.5"
               filter={`url(#lift-${orientation})`}
             />
             <line x1="14" y1="0.75" x2={nodeW - 14} y2="0.75" stroke="rgb(255 255 255 / 0.09)" />
-            <rect x={h ? 10 : 8} y={(nodeH - box) / 2} width={box} height={box} rx={h ? 11 : 9} fill={n.color} fillOpacity="0.16" />
-            <Icon x={(h ? 10 : 8) + (box - 18) / 2} y={(nodeH - 18) / 2} width="18" height="18" color={n.color} strokeWidth={1.8} />
-            <text x={h ? 54 : 44} y={h ? 24 : 21} fontSize={h ? 13 : 11} fill="#ededee" fontFamily="var(--font-geist-mono)">{label}</text>
-            <text x={h ? 54 : 44} y={h ? 40 : 36} fontSize={h ? 11 : 10} fill={n.blocked ? "#f08a8a" : "#94989f"} fontFamily="var(--font-geist-mono)">
+            <rect x="10" y={(nodeH - box) / 2} width={box} height={box} rx="11" fill={n.color} fillOpacity="0.16" />
+            <Icon x={10 + (box - 18) / 2} y={(nodeH - 18) / 2} width="18" height="18" color={n.color} strokeWidth={1.8} />
+            <text x={h ? 54 : 50} y={h ? 24 : 23} fontSize={h ? 13 : 12.5} fill="#ededee" fontFamily="var(--font-geist-mono)">{label}</text>
+            <text x={h ? 54 : 50} y={h ? 40 : 40} fontSize={h ? 11 : 11} fill={n.blocked ? "#f08a8a" : "#94989f"} fontFamily="var(--font-geist-mono)">
               {n.sub}
             </text>
           </g>

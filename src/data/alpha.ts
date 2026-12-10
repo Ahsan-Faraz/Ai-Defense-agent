@@ -90,7 +90,8 @@ export type ActionEvent =
   | "mode_changed"
   | "rejected"
   | "command_rejected"
-  | "enforcer_unavailable";
+  | "enforcer_unavailable"
+  | "undone";
 
 export interface Action {
   id: string;
@@ -183,6 +184,7 @@ export const eventInfo: Record<ActionEvent, { label: string; tone: "brand" | "ok
   rejected: { label: "Block rejected", tone: "muted" },
   command_rejected: { label: "Command rejected", tone: "bad" },
   enforcer_unavailable: { label: "Router unreachable", tone: "bad" },
+  undone: { label: "Undone by operator", tone: "muted" },
 };
 
 /** evt-cc516a2f…7d94 */
