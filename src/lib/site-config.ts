@@ -1,13 +1,13 @@
 /** Central brand + navigation config. Rename the product here. */
 export const siteConfig = {
   name: "Aegis AI",
-  tagline: "The autonomous defense agent for AI systems",
+  tagline: "The AI defense agent for your network",
   description:
-    "Aegis AI detects and neutralizes prompt injection, jailbreaks, data exfiltration, model theft and rogue agent behavior in real time.",
+    "Aegis watches your network, has an AI agent investigate every alert like an analyst, and blocks attackers at the router in seconds.",
   nav: [
-    { label: "Platform", href: "#platform" },
+    { label: "Threats", href: "#platform" },
     { label: "How it works", href: "#how" },
-    { label: "Command center", href: "#command" },
-    { label: "Threat map", href: "#threats" },
+    { label: "Dashboard", href: "#command" },
+    { label: "Results", href: "#results" },
   ],
 } as const;

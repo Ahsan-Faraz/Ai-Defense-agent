@@ -3,23 +3,23 @@ import { HeroBackdrop } from "@/components/landing/hero-backdrop";
 import { LiveCounter } from "@/components/landing/live-counter";
 import { ButtonLink } from "@/components/ui/button";
 
-const stops = ["Prompt injection", "Jailbreaks", "Data leakage", "Rogue agents", "Model theft"];
+const stops = ["Port scans", "Brute-force sign-ins", "Undeclared connections", "Bulk data reads", "Attacks on AI agents"];
 
 const metrics = [
-  ["184 ms", "to stop an attack"],
-  ["99.2%", "detection accuracy"],
-  ["2.4M", "prompts inspected daily"],
-  ["0", "model changes needed"],
+  ["6.9 s", "median, first packet to router block"],
+  ["53,215", "sensor rules watching traffic"],
+  ["Every", "alert investigated by the AI"],
+  ["3", "response modes, you stay in control"],
 ];
 
 export function Hero() {
   return (
-    <section className="relative isolate overflow-hidden border-b border-border">
+    <section className="relative isolate overflow-hidden">
       <HeroBackdrop />
 
       <div className="relative mx-auto flex min-h-[100svh] max-w-5xl flex-col items-center justify-center px-6 pt-28 pb-12 text-center">
         <p
-          className="hero-in inline-flex items-center gap-2.5 rounded-full border border-border-strong bg-bg py-1 pr-3.5 pl-2 text-xs text-muted"
+          className="hero-in clay-raised inline-flex items-center gap-2.5 rounded-full py-1 pr-3.5 pl-2 text-xs text-muted"
           style={{ animationDelay: "0ms" }}
         >
           <span className="flex items-center gap-1.5 rounded-full bg-critical/12 px-2 py-0.5 text-xs font-medium tracking-wide text-critical uppercase">
@@ -30,7 +30,7 @@ export function Hero() {
             Live
           </span>
           <span>
-            <LiveCounter start={12847} /> attacks on AI blocked today
+            <LiveCounter start={14822} /> attacker packets dropped today
           </span>
         </p>
 
@@ -38,18 +38,17 @@ export function Hero() {
           className="hero-in mt-8 text-[2.5rem] leading-[1.04] text-balance font-semibold tracking-[-0.04em] text-fg sm:text-7xl lg:text-[5rem]"
           style={{ animationDelay: "90ms" }}
         >
-          Your AI is the new <br className="hidden sm:block" />
-          attack surface. <br className="hidden sm:block" />
-          <span className="text-subtle">We defend it.</span>
+          Attackers move in seconds. <br className="hidden sm:block" />
+          <span className="text-subtle">So does your defense.</span>
         </h1>
 
         <p
           className="hero-in mt-7 max-w-2xl text-lg leading-relaxed text-muted sm:text-xl"
           style={{ animationDelay: "180ms" }}
         >
-          Aegis is an autonomous security agent that sits between your users and your models —
-          stopping prompt injection, jailbreaks, data leaks and rogue agents in milliseconds, before
-          they ever reach your AI.
+          Aegis watches your network with a Suricata sensor, has an AI agent investigate every alert
+          the way an analyst would, and blocks the attacker at the router. On its own, or after you
+          approve.
         </p>
 
         <div className="hero-in mt-10 flex flex-wrap items-center justify-center gap-3" style={{ animationDelay: "270ms" }}>
@@ -67,18 +66,18 @@ export function Hero() {
         >
           <li className="mr-1 text-xs tracking-wider text-subtle uppercase">Stops</li>
           {stops.map((s) => (
-            <li key={s} className="rounded-full border border-border bg-bg px-3 py-1">
+            <li key={s} className="clay-raised rounded-full px-3.5 py-1.5">
               {s}
             </li>
           ))}
         </ul>
 
         <dl
-          className="hero-in mt-14 grid w-full max-w-4xl grid-cols-2 border-t border-border sm:grid-cols-4"
+          className="hero-in mt-14 grid w-full max-w-4xl grid-cols-2 gap-3 sm:grid-cols-4"
           style={{ animationDelay: "450ms" }}
         >
           {metrics.map(([v, l]) => (
-            <div key={l} className="px-4 pt-6">
+            <div key={l} className="clay px-4 py-5 !rounded-[20px]">
               <dt className="text-3xl font-medium tracking-tight text-fg tabular-nums">{v}</dt>
               <dd className="mt-1 text-xs text-subtle">{l}</dd>
             </div>
