@@ -13,14 +13,15 @@ export function Segmented<T extends string>({
   onChange: (v: T) => void;
 }) {
   return (
-    <div className="inline-flex rounded-md border border-white/[0.09] bg-black/25 p-0.5 text-xs">
+    <div className="clay-well inline-flex rounded-full p-1 text-xs">
       {options.map((o) => (
         <button
           key={o}
           onClick={() => onChange(o)}
+          aria-pressed={value === o}
           className={cn(
-            "rounded px-3 py-1.5 capitalize transition-colors",
-            value === o ? "bg-surface-2 text-fg" : "text-subtle hover:text-fg",
+            "rounded-full px-3.5 py-1.5 capitalize transition-colors",
+            value === o ? "clay-raised text-fg" : "text-subtle hover:text-fg",
           )}
         >
           {o}

@@ -6,7 +6,10 @@ import { usePathname } from "next/navigation";
 import { PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
 import { Logo, LogoMark } from "@/components/logo";
 import { useSidebar } from "@/hooks/use-sidebar";
-import { dashboardNav, settingsNav, type DashboardNavItem } from "@/lib/dashboard-nav";
+import { useHeartbeat } from "@/components/alpha/live";
+import { modeInfo } from "@/data/alpha";
+import { useAlpha } from "@/hooks/use-alpha";
+import { dashboardNav, type DashboardNavItem } from "@/lib/dashboard-nav";
 import { cn } from "@/lib/utils";
 
 function NavLink({ item, active, collapsed, onNavigate }: { item: DashboardNavItem; active: boolean; collapsed: boolean; onNavigate: () => void }) {
@@ -18,13 +21,17 @@ function NavLink({ item, active, collapsed, onNavigate }: { item: DashboardNavIt
       aria-current={active ? "page" : undefined}
       title={collapsed ? item.label : undefined}
       className={cn(
-        "group relative flex h-10 items-center gap-3 rounded-lg px-3 text-sm transition-colors",
+        "group relative flex h-11 items-center gap-3 rounded-2xl px-3 text-sm transition-colors",
         collapsed && "lg:justify-center lg:px-0",
-        active ? "bg-white/[0.06] text-fg" : "text-muted hover:bg-white/[0.04] hover:text-fg",
+        active ? "clay-raised text-fg" : "text-muted hover:bg-white/[0.035] hover:text-fg",
       )}
     >
-      {active && <span className="absolute inset-y-2.5 left-0 w-0.5 rounded-full bg-brand" />}
-      <Icon className={cn("size-[18px] shrink-0", active ? "text-brand" : "text-subtle group-hover:text-muted")} />
+      <span
+        className={cn("grid size-7 shrink-0 place-items-center rounded-[10px] transition-colors", active ? "clay-pebble" : "text-subtle group-hover:text-muted")}
+        style={active ? { ["--tone" as string]: "#5b7cfa" } : undefined}
+      >
+        <Icon className="size-[17px]" strokeWidth={1.8} />
+      </span>
       <span className={cn("truncate", collapsed && "lg:sr-only")}>{item.label}</span>
     </Link>
   );
@@ -33,6 +40,8 @@ function NavLink({ item, active, collapsed, onNavigate }: { item: DashboardNavIt
 export function Sidebar() {
   const pathname = usePathname();
   const { collapsed, mobileOpen, toggleCollapsed, closeMobile } = useSidebar();
+  const alpha = useAlpha();
+  const hb = useHeartbeat();
 
   // Esc closes the mobile drawer; Ctrl/⌘+B toggles the rail on desktop.
   useEffect(() => {
@@ -61,9 +70,9 @@ export function Sidebar() {
       <aside
         aria-label="Dashboard navigation"
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-white/[0.09] bg-[#0f1012] transition-[transform,width] duration-300 ease-[cubic-bezier(.2,.7,.2,1)]",
+          "clay fixed inset-y-0 left-0 z-50 flex w-72 flex-col !rounded-l-none transition-[transform,width] duration-300 ease-[cubic-bezier(.2,.7,.2,1)]",
           mobileOpen ? "translate-x-0" : "-translate-x-full",
-          "lg:sticky lg:top-0 lg:z-auto lg:h-dvh lg:translate-x-0 lg:bg-[rgb(14_15_17/0.72)]",
+          "lg:sticky lg:top-3 lg:z-auto lg:my-3 lg:ml-3 lg:h-[calc(100dvh-1.5rem)] lg:translate-x-0 lg:!rounded-3xl",
           collapsed ? "lg:w-[76px]" : "lg:w-64",
         )}
       >
@@ -76,7 +85,7 @@ export function Sidebar() {
           </Link>
           <button
             onClick={toggleCollapsed}
-            className={cn("hidden size-8 place-items-center rounded-md text-subtle hover:bg-white/[0.05] hover:text-fg lg:grid", collapsed && "lg:hidden")}
+            className={cn("hidden size-8 place-items-center rounded-xl text-subtle hover:bg-white/[0.05] hover:text-fg lg:grid", collapsed && "lg:hidden")}
             aria-label="Collapse sidebar"
             title="Collapse (Ctrl+B)"
           >
@@ -87,33 +96,35 @@ export function Sidebar() {
           </button>
         </div>
 
-        <p className={cn("mt-4 px-6 text-xs font-medium tracking-[0.14em] text-subtle uppercase", collapsed && "lg:sr-only")}>Platform</p>
+        <p className={cn("mt-3 px-6 text-[11px] font-medium tracking-[0.16em] text-subtle uppercase", collapsed && "lg:sr-only")}>Alpha Shield</p>
         <nav className={cn("mt-2 flex-1 space-y-1 overflow-y-auto px-3", collapsed && "lg:px-3.5")}>
           {dashboardNav.map((item) => (
             <NavLink key={item.href} item={item} active={item.href === pathname} collapsed={collapsed} onNavigate={closeMobile} />
           ))}
         </nav>
 
-        <div className={cn("glass-rim m-3 rounded-lg border border-white/[0.09] bg-black/25 p-4", collapsed && "lg:hidden")}>
-          <p className="flex items-center gap-2 text-xs font-medium text-fg">
-            <span className="size-1.5 rounded-full bg-ok" /> All agents operational
+        <div className={cn("clay-well m-3 rounded-2xl p-4", collapsed && "lg:hidden")}>
+          <p className={cn("flex items-center gap-2 text-xs font-medium", hb.stalled ? "text-critical" : "text-fg")}>
+            <span className={cn("size-1.5 rounded-full", hb.stalled ? "bg-critical" : "bg-ok")} />
+            {hb.stalled ? "Agent stalled" : "Agent watching"}
           </p>
-          <p className="mt-1 text-xs text-subtle">6 / 6 agents · autonomy 94%</p>
+          <p className="mt-1 text-xs text-subtle">
+            {modeInfo[alpha.mode].label} mode · {alpha.kpis.blocked} blocked · {alpha.kpis.pending} pending
+          </p>
         </div>
 
-        <div className="space-y-1 border-t border-white/[0.09] p-3">
-          <NavLink item={settingsNav} active={pathname === settingsNav.href} collapsed={collapsed} onNavigate={closeMobile} />
-          {collapsed && (
+        {collapsed && (
+          <div className="hidden p-3 lg:block">
             <button
               onClick={toggleCollapsed}
-              className="hidden h-10 w-full place-items-center rounded-lg text-subtle hover:bg-white/[0.04] hover:text-fg lg:grid"
+              className="clay-raised grid h-10 w-full place-items-center rounded-2xl text-subtle hover:text-fg"
               aria-label="Expand sidebar"
               title="Expand (Ctrl+B)"
             >
               <PanelLeftOpen className="size-[18px]" />
             </button>
-          )}
-        </div>
+          </div>
+        )}
       </aside>
     </>
   );
