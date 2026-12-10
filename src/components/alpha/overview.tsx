@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { Activity, ArrowRight, Ban, BellRing, ChevronRight, Clock3, FolderKanban, Radar, ShieldCheck, Sparkles, Swords, Timer } from "lucide-react";
+import { Activity, Ban, BellRing, ChevronRight, Clock3, FolderKanban, Radar, ShieldCheck, Sparkles, Swords, Timer } from "lucide-react";
 import { AlertActivityChart } from "@/components/alpha/activity-chart";
-import { AgentStatus } from "@/components/alpha/live";
+import { AgentHero } from "@/components/alpha/agent-hero";
 import { BigStat, Donut, Legend, PageTitle, SeverityTag, VerdictTag, Widget, WidgetLink } from "@/components/alpha/ui";
 import {
   assessmentInfo,
@@ -52,27 +52,9 @@ export function OverviewView() {
 
   return (
     <div className="mx-auto max-w-[1600px] space-y-5">
-      <PageTitle title="Overview" description="What was detected, what was done about it, and what the AI concluded.">
-        <AgentStatus />
-      </PageTitle>
+      <PageTitle title="Overview" description="What was detected, what was done about it, and what the AI concluded." />
 
-      {/* attention */}
-      <section aria-label="Needs your attention" className="clay flex flex-col gap-3 !rounded-[28px] p-4 sm:flex-row sm:items-center sm:gap-2 sm:p-2.5 sm:pl-6">
-        <p className="shrink-0 text-sm font-medium text-fg sm:mr-3">Needs your attention</p>
-        <div className="grid flex-1 gap-2 sm:flex sm:flex-wrap">
-          {attention.map((a) => (
-            <Link
-              key={a.label}
-              href={a.href}
-              className="clay-raised group flex items-center gap-2.5 rounded-full px-4 py-2.5 text-sm text-muted hover:text-fg"
-            >
-              <span className={`size-1.5 rounded-full ${a.tone}`} />
-              <span className="font-medium text-fg tabular-nums">{a.n}</span> {a.label}
-              <ArrowRight className="ml-auto size-3.5 text-subtle transition-transform group-hover:translate-x-0.5 sm:ml-1" />
-            </Link>
-          ))}
-        </div>
-      </section>
+      <AgentHero attention={attention} />
 
       {/* KPI strip */}
       <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-6">
