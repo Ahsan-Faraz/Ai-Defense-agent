@@ -358,3 +358,81 @@ html {
     padding-bottom: 0.875rem;
   }
 }
+
+/* ---------------- Soft clay (dashboard) ----------------
+   Dark claymorphism: solid fills, no borders, no gradients.
+   Depth comes only from a light top rim, a soft dark underside and a lift shadow. */
+.clay-canvas {
+  background-color: #111215;
+}
+.clay {
+  background-color: #18191d;
+  border-radius: 1.5rem;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.06),
+    inset 0 -3px 8px rgb(0 0 0 / 0.32),
+    0 1px 2px rgb(0 0 0 / 0.45),
+    0 18px 36px -20px rgb(0 0 0 / 0.8);
+}
+.clay-raised {
+  background-color: #202126;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    inset 0 -2px 5px rgb(0 0 0 / 0.35),
+    0 6px 14px -8px rgb(0 0 0 / 0.7);
+  transition:
+    background-color 0.2s,
+    box-shadow 0.2s,
+    transform 0.2s var(--ease-out-soft);
+}
+button.clay-raised:hover,
+a.clay-raised:hover {
+  background-color: #25272c;
+}
+button.clay-raised:active,
+a.clay-raised:active {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 2px 5px rgb(0 0 0 / 0.5),
+    inset 0 -1px 0 rgb(255 255 255 / 0.04);
+}
+.clay-well {
+  background-color: #121316;
+  box-shadow:
+    inset 0 2px 6px rgb(0 0 0 / 0.55),
+    inset 0 -1px 0 rgb(255 255 255 / 0.04);
+}
+.clay-accent {
+  background-color: var(--color-brand);
+  color: #fff;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.28),
+    inset 0 -3px 6px rgb(0 0 0 / 0.22),
+    0 8px 18px -8px rgb(91 124 250 / 0.65);
+  transition:
+    background-color 0.2s,
+    transform 0.2s var(--ease-out-soft);
+}
+.clay-accent:hover {
+  background-color: var(--color-brand-strong);
+}
+.clay-accent:active {
+  transform: translateY(1px);
+}
+/* Tinted pebble: set --tone on the element */
+.clay-pebble {
+  background-color: color-mix(in srgb, var(--tone, #5b7cfa) 18%, #1f2025);
+  color: var(--tone, #5b7cfa);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.1),
+    inset 0 -2px 5px rgb(0 0 0 / 0.35),
+    0 6px 14px -8px color-mix(in srgb, var(--tone, #5b7cfa) 60%, transparent);
+}
+.clay-lift {
+  transition:
+    transform 0.25s var(--ease-out-soft),
+    box-shadow 0.25s;
+}
+.clay-lift:hover {
+  transform: translateY(-2px);
+}

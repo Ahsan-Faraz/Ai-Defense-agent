@@ -12,6 +12,8 @@ import { cn } from "@/lib/utils";
 export function Widget({
   title,
   hint,
+  icon: Icon,
+  tone,
   action,
   className,
   bodyClassName,
@@ -19,28 +21,45 @@ export function Widget({
 }: {
   title: string;
   hint?: string;
+  icon?: React.ElementType;
+  tone?: string;
   action?: React.ReactNode;
   className?: string;
   bodyClassName?: string;
   children: React.ReactNode;
 }) {
   return (
-    <section className={cn("glass-card flex min-w-0 flex-col rounded-2xl", className)}>
-      <header className="flex items-start justify-between gap-3 px-5 pt-4">
-        <div className="min-w-0">
-          <h2 className="text-[0.9375rem] font-medium text-fg">{title}</h2>
-          {hint && <p className="mt-0.5 text-xs text-subtle">{hint}</p>}
+    <section className={cn("clay flex min-w-0 flex-col", className)}>
+      <header className="flex items-start justify-between gap-3 px-5 pt-5 sm:px-6">
+        <div className="flex min-w-0 items-center gap-3">
+          {Icon && <Pebble icon={Icon} tone={tone} />}
+          <div className="min-w-0">
+            <h2 className="text-[0.9375rem] font-medium text-fg">{title}</h2>
+            {hint && <p className="mt-0.5 text-xs leading-relaxed text-subtle">{hint}</p>}
+          </div>
         </div>
         {action}
       </header>
-      <div className={cn("flex flex-1 flex-col p-5", bodyClassName)}>{children}</div>
+      <div className={cn("flex flex-1 flex-col p-5 sm:p-6", bodyClassName)}>{children}</div>
     </section>
+  );
+}
+
+/** Soft tinted icon blob. */
+export function Pebble({ icon: Icon, tone = "#5b7cfa", size = "md" }: { icon: React.ElementType; tone?: string; size?: "sm" | "md" }) {
+  return (
+    <span
+      className={cn("clay-pebble grid shrink-0 place-items-center", size === "md" ? "size-10 rounded-[14px]" : "size-8 rounded-xl")}
+      style={{ ["--tone" as string]: tone }}
+    >
+      <Icon className={size === "md" ? "size-[18px]" : "size-4"} strokeWidth={1.8} />
+    </span>
   );
 }
 
 export function WidgetLink({ href, children = "View all" }: { href: string; children?: React.ReactNode }) {
   return (
-    <Link href={href} className="group inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-xs text-muted hover:bg-white/[0.05] hover:text-fg">
+    <Link href={href} className="clay-raised group inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-xs text-muted hover:text-fg">
       {children}
       <ArrowUpRight className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
     </Link>
@@ -49,38 +68,45 @@ export function WidgetLink({ href, children = "View all" }: { href: string; chil
 
 /* ---------------- Big number tile (KPI strip) ---------------- */
 
+const toneColor = { warn: "#df8740", ok: "#4ba57e", bad: "#e05252", brand: "#5b7cfa", neutral: "#a6a9af" } as const;
+
 export function BigStat({
   label,
   hint,
   value,
   tone,
+  icon,
   href,
 }: {
   label: string;
   hint?: string;
   value: React.ReactNode;
   tone?: "warn" | "ok" | "bad";
+  icon?: React.ElementType;
   href?: string;
 }) {
   const body = (
     <>
       <p className="text-sm font-medium text-fg">{label}</p>
       {hint && <p className="mt-0.5 text-xs text-subtle">{hint}</p>}
-      <p
-        className={cn(
-          "mt-auto pt-5 text-5xl leading-none font-extralight tracking-[-0.04em] tabular-nums sm:text-[3.5rem]",
-          tone === "warn" && "text-high",
-          tone === "ok" && "text-ok",
-          tone === "bad" && "text-critical",
-        )}
-      >
-        {value}
-      </p>
+      <div className="mt-auto flex items-end justify-between gap-2 pt-6">
+        <p
+          className={cn(
+            "text-5xl leading-none font-extralight tracking-[-0.04em] tabular-nums sm:text-[3.5rem]",
+            tone === "warn" && "text-high",
+            tone === "ok" && "text-ok",
+            tone === "bad" && "text-critical",
+          )}
+        >
+          {value}
+        </p>
+        {icon && <Pebble icon={icon} tone={toneColor[tone ?? "brand"]} size="sm" />}
+      </div>
     </>
   );
-  const cls = "glass-card flex min-h-[148px] min-w-0 flex-col rounded-2xl p-5";
+  const cls = "clay flex min-h-[156px] min-w-0 flex-col p-5";
   return href ? (
-    <Link href={href} className={cn(cls, "transition-colors hover:border-white/20")}>
+    <Link href={href} className={cn(cls, "clay-lift")}>
       {body}
     </Link>
   ) : (
@@ -116,8 +142,8 @@ export function VerdictTag({ assessment }: { assessment: Assessment | null | und
   const a = assessmentInfo[assessment];
   return (
     <span
-      className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs whitespace-nowrap"
-      style={{ color: a.color, borderColor: `${a.color}55` }}
+      className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs whitespace-nowrap"
+      style={{ color: a.color, background: `${a.color}1f`, boxShadow: `inset 0 0 0 1px ${a.color}33` }}
     >
       <Sparkles className="size-3" />
       {a.label}
@@ -129,7 +155,7 @@ export function RuleTag({ rule, full }: { rule: RuleId; full?: boolean }) {
   const r = ruleInfo[rule];
   return (
     <span className="inline-flex min-w-0 items-center gap-2">
-      <span className="shrink-0 rounded border border-white/[0.12] bg-white/[0.03] px-1.5 py-px font-mono text-[11px] text-muted">{rule}</span>
+      <span className="clay-well shrink-0 rounded-md px-1.5 py-0.5 font-mono text-[11px] text-muted">{rule}</span>
       <span className="truncate text-sm text-fg">{full ? r.name : r.short}</span>
     </span>
   );
@@ -137,9 +163,9 @@ export function RuleTag({ rule, full }: { rule: RuleId; full?: boolean }) {
 
 export function SideLabel({ side }: { side: "A" | "B" }) {
   return side === "A" ? (
-    <span className="rounded bg-white/[0.06] px-1.5 py-px text-[11px] font-medium tracking-wide text-silver uppercase">Side A · Sensor</span>
+    <span className="rounded-full bg-white/[0.07] px-2.5 py-0.5 text-[11px] font-medium tracking-wide text-silver uppercase">Side A · Sensor</span>
   ) : (
-    <span className="rounded bg-brand/15 px-1.5 py-px text-[11px] font-medium tracking-wide text-brand-light uppercase">Side B · AI</span>
+    <span className="rounded-full bg-brand/15 px-2.5 py-0.5 text-[11px] font-medium tracking-wide text-brand-light uppercase">Side B · AI</span>
   );
 }
 
@@ -170,7 +196,7 @@ export function Donut({
   return (
     <div className="relative mx-auto w-full" style={{ maxWidth: size }}>
       <svg viewBox={`0 0 ${size} ${size}`} className="block w-full -rotate-90" aria-hidden>
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--color-surface-2)" strokeWidth={stroke} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#121316" strokeWidth={stroke} />
         {segs.map((d) => (
             <circle
               key={d.label}
@@ -187,7 +213,7 @@ export function Donut({
         ))}
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-4xl font-extralight tracking-[-0.03em] tabular-nums">{center}</span>
+        <span className="text-[2.5rem] leading-none font-extralight tracking-[-0.03em] tabular-nums">{center}</span>
         {caption && <span className="mt-0.5 text-xs text-subtle">{caption}</span>}
       </div>
     </div>

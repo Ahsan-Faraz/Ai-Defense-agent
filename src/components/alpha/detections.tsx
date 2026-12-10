@@ -41,11 +41,11 @@ export function DetectionsView() {
         </span>
       </div>
 
-      <section className="glass-card overflow-hidden rounded-2xl">
+      <section className="clay overflow-hidden">
         <table className="w-full table-fixed text-sm">
-          <thead className="border-b border-white/[0.08] text-left text-xs text-muted">
+          <thead className="text-left text-xs text-muted">
             <tr>
-              <th className="w-[92px] px-4 py-3 font-normal sm:w-[110px] sm:px-5">Time</th>
+              <th className="w-[92px] px-4 pt-5 pb-3 font-normal sm:w-[118px] sm:px-6">Time</th>
               <th className="hidden w-[96px] py-3 font-normal md:table-cell">Severity</th>
               <th className="px-3 py-3 font-normal">Detection</th>
               <th className="hidden w-[30%] py-3 font-normal lg:table-cell">Source → target</th>
@@ -53,14 +53,14 @@ export function DetectionsView() {
               <th className="w-10" />
             </tr>
           </thead>
-          <tbody className="divide-y divide-white/[0.06]">
+          <tbody className="[&>tr]:border-t [&>tr]:border-white/[0.05]">
             {rows.map((a) => (
               <tr
                 key={a.incident_id}
                 onClick={() => open(a)}
-                className={cn("cursor-pointer transition-colors hover:bg-white/[0.03]", selected?.incident_id === a.incident_id && "bg-brand/[0.07]")}
+                className={cn("cursor-pointer transition-colors hover:bg-white/[0.025]", selected?.incident_id === a.incident_id && "bg-brand/[0.08]")}
               >
-                <td className="px-4 py-3 align-top sm:px-5">
+                <td className="px-4 py-3.5 align-top sm:px-6">
                   <span className="font-mono text-xs text-fg tabular-nums">{clock(a.alerted_at, live)}</span>
                   <span className="mt-0.5 block text-xs text-subtle">{ago(a.alerted_at, s.now)}</span>
                 </td>
@@ -131,8 +131,8 @@ function AlertDrawer({ alert, onClose, live }: { alert: Alert | null; onClose: (
         aria-modal="true"
         aria-label="Alert detail"
         className={cn(
-          "fixed inset-y-0 right-0 z-50 flex w-full max-w-[620px] flex-col border-l border-white/[0.1] bg-[#101114] shadow-2xl transition-transform duration-300 ease-[cubic-bezier(.2,.7,.2,1)]",
-          alert ? "translate-x-0" : "translate-x-full",
+          "clay fixed inset-y-0 right-0 z-50 flex w-full max-w-[620px] flex-col !rounded-none transition-transform duration-300 ease-[cubic-bezier(.2,.7,.2,1)] sm:inset-y-3 sm:right-3 sm:!rounded-3xl",
+          alert ? "translate-x-0" : "translate-x-[calc(100%+1rem)]",
         )}
       >
         {alert && <AlertDetail alert={alert} onClose={onClose} live={live} />}
@@ -145,7 +145,7 @@ function AlertDetail({ alert: a, onClose, live }: { alert: Alert; onClose: () =>
   const inv = a.investigation;
   return (
     <>
-      <header className="flex items-start gap-3 border-b border-white/[0.08] px-5 py-4 sm:px-6">
+      <header className="flex items-start gap-3 px-5 pt-5 pb-4 sm:px-6">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <SeverityTag severity={a.severity} />
@@ -157,7 +157,7 @@ function AlertDetail({ alert: a, onClose, live }: { alert: Alert; onClose: () =>
             {a.src_ip} → {a.dst}
           </p>
         </div>
-        <button onClick={onClose} className="grid size-9 shrink-0 place-items-center rounded-md border border-white/[0.1] text-muted hover:text-fg" aria-label="Close detail">
+        <button onClick={onClose} className="clay-raised grid size-10 shrink-0 place-items-center rounded-full text-muted hover:text-fg" aria-label="Close detail">
           <X className="size-4" />
         </button>
       </header>
@@ -166,12 +166,12 @@ function AlertDetail({ alert: a, onClose, live }: { alert: Alert; onClose: () =>
         {/* observation: untrusted text, rendered as text */}
         <section>
           <h3 className="text-xs font-medium tracking-wide text-subtle uppercase">What the sensor saw</h3>
-          <p className="mt-2 rounded-lg border border-white/[0.08] bg-black/30 p-3 font-mono text-xs leading-relaxed break-words whitespace-pre-wrap text-silver">{a.observation}</p>
+          <p className="clay-well mt-2 rounded-2xl p-4 font-mono text-xs leading-relaxed break-words whitespace-pre-wrap text-silver">{a.observation}</p>
         </section>
 
         {/* two verdicts */}
         <section className="grid gap-3 sm:grid-cols-2">
-          <div className="rounded-xl border border-white/[0.09] bg-white/[0.02] p-4">
+          <div className="clay-raised rounded-2xl p-4">
             <SideLabel side="A" />
             <div className="mt-3 flex items-center gap-2">
               <SeverityTag severity={a.severity} />
@@ -188,7 +188,7 @@ function AlertDetail({ alert: a, onClose, live }: { alert: Alert; onClose: () =>
               </p>
             )}
           </div>
-          <div className="rounded-xl border border-brand/25 bg-brand/[0.05] p-4">
+          <div className="rounded-2xl bg-brand/[0.08] p-4 shadow-[inset_0_1px_0_rgb(255_255_255/0.08),inset_0_0_0_1px_rgb(91_124_250/0.22)]">
             <SideLabel side="B" />
             {inv ? (
               <>
@@ -218,7 +218,7 @@ function AlertDetail({ alert: a, onClose, live }: { alert: Alert; onClose: () =>
         </section>
 
         {a.signature && !a.signature.may_block && (
-          <p className="flex gap-2 rounded-lg border border-white/[0.08] bg-white/[0.02] p-3 text-xs text-muted">
+          <p className="clay-well flex gap-2 rounded-2xl p-3.5 text-xs text-muted">
             <HelpCircle className="mt-px size-4 shrink-0 text-subtle" />
             Recorded but not blocked: ET rates this signature {a.signature.et_severity}, so it is record-only.
           </p>
@@ -255,7 +255,7 @@ function AlertDetail({ alert: a, onClose, live }: { alert: Alert; onClose: () =>
               <ol className="relative space-y-3 border-l border-white/[0.1] pl-5">
                 {inv.tool_trace.map((t, i) => (
                   <li key={i} className="relative">
-                    <span className="absolute top-1.5 -left-[24.5px] size-2 rounded-full border border-brand bg-[#101114]" />
+                    <span className="absolute top-1.5 -left-[24.5px] size-2 rounded-full border border-brand bg-[#18191d]" />
                     <p className="font-mono text-xs text-fg">
                       {t.tool}
                       <span className="text-subtle">({t.args})</span>
@@ -268,7 +268,7 @@ function AlertDetail({ alert: a, onClose, live }: { alert: Alert; onClose: () =>
           </>
         )}
 
-        <section className="flex flex-wrap gap-x-6 gap-y-3 border-t border-white/[0.08] pt-4 text-xs text-subtle">
+        <section className="clay-well flex flex-wrap gap-x-6 gap-y-3 rounded-2xl p-4 text-xs text-subtle">
           <span className="flex min-w-0 items-center gap-2">
             Incident <IdChip id={a.incident_id} />
           </span>
@@ -293,11 +293,11 @@ function ResponseTimeline({ r }: { r: NonNullable<Alert["response"]> }) {
       <ol className="mt-3 grid grid-cols-3 gap-2">
         {steps.map((st, i) => (
           <li key={st.label} className="relative">
-            {i > 0 && <span className={cn("absolute top-4 right-1/2 left-[-50%] h-px", st.done ? "bg-brand" : "bg-white/[0.12]")} />}
+            {i > 0 && <span className={cn("absolute top-[18px] right-1/2 left-[-50%] h-px", st.done ? "bg-brand" : "bg-white/[0.12]")} />}
             <span
               className={cn(
-                "relative mx-auto grid size-8 place-items-center rounded-full border",
-                st.done ? "border-brand bg-brand/15 text-brand-light" : "border-white/[0.15] bg-[#101114] text-subtle",
+                "relative mx-auto grid size-9 place-items-center rounded-full border",
+                st.done ? "border-transparent clay-pebble" : "border-white/[0.12] bg-[#18191d] text-subtle",
               )}
             >
               <st.icon className="size-3.5" />

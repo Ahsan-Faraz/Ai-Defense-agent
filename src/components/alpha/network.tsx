@@ -1,19 +1,46 @@
 "use client";
 
-import { PageTitle, Legend, Widget } from "@/components/alpha/ui";
+import { useState, useSyncExternalStore } from "react";
+import { Bot, Database, Eye, EyeOff, Globe, KeyRound, Laptop, Network as NetworkIcon, ScrollText, Server, Users, type LucideIcon } from "lucide-react";
+import { Legend, PageTitle, Widget } from "@/components/alpha/ui";
 import { assets, declaredLinks, ruleInfo, undeclaredLinks, zones, type Asset, type Attacker, type Link, type Zone } from "@/data/alpha";
 import { ago, useAlpha } from "@/hooks/use-alpha";
 import { cn } from "@/lib/utils";
 
 const critColor: Record<Asset["criticality"], string> = {
-  low: "#6b7079",
+  low: "#7d828a",
   medium: "#c5c8cd",
   high: "#b4c3fb",
   critical: "#5b7cfa",
 };
 
+const assetIcon: Record<string, LucideIcon> = {
+  "test-client": Laptop,
+  "edge-proxy": NetworkIcon,
+  "auth-svc": KeyRound,
+  "records-api": Server,
+  "agent-runner": Bot,
+  "records-db": Database,
+  "audit-log": ScrollText,
+};
+
+/* ---------------- reduced motion ---------------- */
+
+const rmQuery = "(prefers-reduced-motion: reduce)";
+function subscribeRM(cb: () => void) {
+  const m = window.matchMedia(rmQuery);
+  m.addEventListener("change", cb);
+  return () => m.removeEventListener("change", cb);
+}
+function useReducedMotion() {
+  return useSyncExternalStore(subscribeRM, () => window.matchMedia(rmQuery).matches, () => true);
+}
+
+/* ---------------- page ---------------- */
+
 export function NetworkView() {
   const s = useAlpha();
+  const [selected, setSelected] = useState<string | null>(null);
   const external = s.blocks.filter((b) => !assets.some((a) => a.ip === b.ip)).map((b) => b.ip);
 
   return (
@@ -22,29 +49,39 @@ export function NetworkView() {
 
       <Widget
         title="Network map"
-        hint="Four zones joined by one router. Solid lines are declared connections; red dashed lines were seen but never declared."
-        bodyClassName="pt-3"
+        icon={NetworkIcon}
+        hint="Four zones joined by one router. Moving dots are traffic. Select a machine to trace its connections."
+        bodyClassName="pt-4"
       >
-        <div className="hidden md:block">
-          <MapSvg orientation="h" blocked={external} />
+        <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_280px]">
+          <div className="clay-well rounded-[22px] p-2 sm:p-3">
+            <div className="hidden md:block">
+              <MapSvg orientation="h" blocked={external} selected={selected} onSelect={setSelected} />
+            </div>
+            <div className="md:hidden">
+              <MapSvg orientation="v" blocked={external} selected={selected} onSelect={setSelected} />
+            </div>
+          </div>
+          <NodeInfo id={selected} onClear={() => setSelected(null)} />
         </div>
-        <div className="md:hidden">
-          <MapSvg orientation="v" blocked={external} />
-        </div>
-        <div className="mt-4 flex flex-wrap gap-x-8 gap-y-3 border-t border-white/[0.07] pt-4">
+
+        <div className="mt-5 flex flex-wrap items-center gap-x-8 gap-y-3">
           <Legend
             className="grid-flow-col"
             items={(Object.keys(critColor) as Asset["criticality"][]).map((k) => ({ label: k[0].toUpperCase() + k.slice(1), color: critColor[k] }))}
           />
-          <span className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted">
+          <span className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted">
             <span className="flex items-center gap-2 whitespace-nowrap">
-              <svg width="22" height="4" aria-hidden><line x1="0" y1="2" x2="22" y2="2" stroke="#7d828a" strokeWidth="1.5" /></svg>Declared
+              <svg width="24" height="6" aria-hidden><line x1="1" y1="3" x2="23" y2="3" stroke="#5f646d" strokeWidth="2" strokeLinecap="round" /></svg>Declared
             </span>
             <span className="flex items-center gap-2 whitespace-nowrap">
-              <svg width="22" height="4" aria-hidden><line x1="0" y1="2" x2="22" y2="2" stroke="#e05252" strokeWidth="1.5" strokeDasharray="4 3" /></svg>Undeclared (REL-001)
+              <svg width="24" height="6" aria-hidden><line x1="1" y1="3" x2="23" y2="3" stroke="#e05252" strokeWidth="2" strokeDasharray="5 4" strokeLinecap="round" /></svg>Undeclared (REL-001)
             </span>
             <span className="flex items-center gap-2 whitespace-nowrap">
-              <span className="size-2.5 rounded-sm border border-critical" />Blocked IP
+              <Eye className="size-3.5 text-brand-light" />Watched by sensor
+            </span>
+            <span className="flex items-center gap-2 whitespace-nowrap">
+              <EyeOff className="size-3.5 text-subtle" />Blind spot
             </span>
           </span>
         </div>
@@ -55,39 +92,140 @@ export function NetworkView() {
   );
 }
 
-/* ---------------- Map ---------------- */
+/* ---------------- selected node panel ---------------- */
 
-type Node = { id: string; sub: string; zone: Zone; color: string; blocked?: boolean; x: number; y: number };
+function NodeInfo({ id, onClear }: { id: string | null; onClear: () => void }) {
+  const s = useAlpha();
+  const asset = assets.find((a) => a.id === id);
+  const attacker = s.attackers.find((a) => a.ip === id);
 
-function MapSvg({ orientation, blocked }: { orientation: "h" | "v"; blocked: string[] }) {
+  if (!id || (!asset && !attacker)) {
+    return (
+      <div className="clay-raised flex flex-col justify-center rounded-[22px] p-5 text-sm text-muted">
+        <p className="font-medium text-fg">Select a machine</p>
+        <p className="mt-1 leading-relaxed">Click any node on the map to see its owner, its allowed connections, and any connection it made that nobody declared.</p>
+        <dl className="mt-5 grid grid-cols-3 gap-2 text-center">
+          <Mini label="Machines" value={assets.length} />
+          <Mini label="Declared" value={declaredLinks.length} />
+          <Mini label="Undeclared" value={undeclaredLinks.length} tone="text-critical" />
+        </dl>
+      </div>
+    );
+  }
+
+  if (!asset && attacker) {
+    return (
+      <div className="clay-raised rounded-[22px] p-5">
+        <Head title={attacker.ip} sub="Outsider" onClear={onClear} />
+        <dl className="mt-4 grid grid-cols-2 gap-2">
+          <Mini label="Incidents" value={attacker.incidents.length} />
+          <Mini label="Times blocked" value={attacker.block_count} />
+        </dl>
+        <p className="mt-4 text-sm text-muted">
+          Detected by {attacker.rule_ids.map((r) => ruleInfo[r].name).join(", ")}. Currently <span className="text-fg">{attacker.status}</span>.
+        </p>
+      </div>
+    );
+  }
+
+  const a = asset!;
+  const links = [
+    ...declaredLinks.filter((l) => l[0] === a.id || l[1] === a.id).map((l) => ({ l, ok: true })),
+    ...undeclaredLinks.filter((l) => l[0] === a.id || l[1] === a.id).map((l) => ({ l, ok: false })),
+  ];
+  const alerts = s.alerts.filter((x) => x.asset_ids.includes(a.id)).length;
+  return (
+    <div className="clay-raised rounded-[22px] p-5">
+      <Head title={a.id} sub={`${zones.find((z) => z.id === a.zone)?.label} zone · ${a.ip}`} onClear={onClear} />
+      <dl className="mt-4 grid grid-cols-3 gap-2">
+        <Mini label="Owner" value={a.owner} small />
+        <Mini label="Criticality" value={a.criticality} small />
+        <Mini label="Alerts" value={alerts} />
+      </dl>
+      <p className="mt-5 text-xs font-medium tracking-wide text-subtle uppercase">Connections</p>
+      <ul className="mt-2 space-y-1.5">
+        {links.map(({ l, ok }) => (
+          <li key={l.join()} className="flex items-center gap-2 text-xs">
+            <span className={cn("size-1.5 shrink-0 rounded-full", ok ? "bg-slate" : "bg-critical")} />
+            <span className="truncate font-mono text-muted">
+              {l[0] === a.id ? `to ${l[1]}` : `from ${l[0]}`} :{l[3]}
+            </span>
+            {!ok && <span className="ml-auto shrink-0 text-critical">undeclared</span>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function Head({ title, sub, onClear }: { title: string; sub: string; onClear: () => void }) {
+  return (
+    <div className="flex items-start justify-between gap-2">
+      <div className="min-w-0">
+        <p className="truncate font-mono text-base text-fg">{title}</p>
+        <p className="text-xs text-subtle">{sub}</p>
+      </div>
+      <button onClick={onClear} className="clay-raised shrink-0 rounded-full px-3 py-1 text-xs text-muted hover:text-fg">
+        Clear
+      </button>
+    </div>
+  );
+}
+
+function Mini({ label, value, tone, small }: { label: string; value: React.ReactNode; tone?: string; small?: boolean }) {
+  return (
+    <div className="clay-well rounded-2xl px-2 py-2.5">
+      <dt className="text-[11px] text-subtle">{label}</dt>
+      <dd className={cn("mt-0.5 truncate capitalize tabular-nums", small ? "text-sm" : "text-xl font-light", tone ?? "text-fg")}>{value}</dd>
+    </div>
+  );
+}
+
+/* ---------------- map ---------------- */
+
+type Node = { id: string; sub: string; zone: Zone; color: string; icon: LucideIcon; blocked?: boolean; x: number; y: number };
+
+function MapSvg({
+  orientation,
+  blocked,
+  selected,
+  onSelect,
+}: {
+  orientation: "h" | "v";
+  blocked: string[];
+  selected: string | null;
+  onSelect: (id: string | null) => void;
+}) {
+  const reduced = useReducedMotion();
   const h = orientation === "h";
   const W = h ? 1000 : 420;
-  const nodeW = h ? 176 : 94;
-  const nodeH = h ? 46 : 46;
+  const nodeW = h ? 184 : 122;
+  const nodeH = h ? 54 : 48;
+  const colW = 232;
+  const rowH = 132;
+  const maxOutsiders = h ? 3 : 2;
 
-  // nodes per zone
   const perZone = zones.map((z) => {
     const list: Omit<Node, "x" | "y">[] = assets
       .filter((a) => a.zone === z.id)
-      .map((a) => ({ id: a.id, sub: a.ip, zone: a.zone, color: critColor[a.criticality] }));
-    if (z.id === "internet") blocked.slice(0, h ? 3 : 2).forEach((ip) => list.push({ id: ip, sub: "outsider", zone: "internet", color: "#e05252", blocked: true }));
+      .map((a) => ({ id: a.id, sub: a.ip, zone: a.zone, color: critColor[a.criticality], icon: assetIcon[a.id] ?? Server }));
+    if (z.id === "internet")
+      blocked.slice(0, maxOutsiders).forEach((ip) => list.push({ id: ip, sub: "blocked", zone: "internet", color: "#e05252", icon: Globe, blocked: true }));
     return list;
   });
 
-  const colW = 232;
-  const rowH = 138;
   const nodes: Node[] = [];
   perZone.forEach((list, zi) => {
     list.forEach((n, i) => {
       if (h) {
-        nodes.push({ ...n, x: 15 + zi * (colW + 14) + colW / 2, y: 92 + i * 60 });
+        nodes.push({ ...n, x: 15 + zi * (colW + 14) + colW / 2, y: 108 + i * 70 });
       } else {
         const total = list.length * nodeW + (list.length - 1) * 8;
         nodes.push({ ...n, x: (W - total) / 2 + nodeW / 2 + i * (nodeW + 8), y: 14 + zi * rowH + 78 });
       }
     });
   });
-  const H = h ? 470 : 14 + zones.length * rowH;
+  const H = h ? 540 : 14 + zones.length * rowH;
   const byId = (id: string) => nodes.find((n) => n.id === id);
 
   const path = (l: Link) => {
@@ -98,132 +236,213 @@ function MapSvg({ orientation, blocked }: { orientation: "h" | "v"; blocked: str
     if (h) {
       if (same) {
         const sx = a.x - nodeW / 2, ex = b.x - nodeW / 2;
-        return `M ${sx} ${a.y} C ${sx - 46} ${a.y}, ${ex - 46} ${b.y}, ${ex} ${b.y}`;
+        return `M ${sx} ${a.y} C ${sx - 40} ${a.y}, ${ex - 40} ${b.y}, ${ex} ${b.y}`;
       }
       const sx = a.x + nodeW / 2, ex = b.x - nodeW / 2, d = (ex - sx) / 2;
       return `M ${sx} ${a.y} C ${sx + d} ${a.y}, ${ex - d} ${b.y}, ${ex} ${b.y}`;
     }
     if (same) {
-      const sy = a.y - nodeH / 2, ey = b.y - nodeH / 2;
-      return `M ${a.x} ${sy} C ${a.x} ${sy - 30}, ${b.x} ${ey - 30}, ${b.x} ${ey}`;
+      const sy = a.y + nodeH / 2, ey = b.y + nodeH / 2;
+      return `M ${a.x} ${sy} C ${a.x} ${sy + 22}, ${b.x} ${ey + 22}, ${b.x} ${ey}`;
     }
     const sy = a.y + nodeH / 2, ey = b.y - nodeH / 2, d = (ey - sy) / 2;
     return `M ${a.x} ${sy} C ${a.x} ${sy + d}, ${b.x} ${ey - d}, ${b.x} ${ey}`;
   };
 
-  const routerX = W / 2, routerY = H - 34;
+  const outsiderLinks: Link[] = blocked.slice(0, maxOutsiders).map((ip) => [ip, "edge-proxy", "tcp", 8080]);
+  const allLinks = [...declaredLinks, ...undeclaredLinks, ...outsiderLinks];
+  const touches = (l: Link) => !selected || l[0] === selected || l[1] === selected;
+  const routerX = W / 2;
+  const routerY = H - 44;
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" role="img" aria-label="Network map of the lab">
-      {/* zone frames */}
+    <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full select-none" role="img" aria-label="Network map of the lab" onClick={() => onSelect(null)}>
+      <defs>
+        <filter id={`lift-${orientation}`} x="-20%" y="-30%" width="140%" height="180%">
+          <feDropShadow dx="0" dy="6" stdDeviation="6" floodColor="#000" floodOpacity="0.55" />
+        </filter>
+      </defs>
+
+      {/* zone lanes */}
       {zones.map((z, zi) => {
         const x = h ? 15 + zi * (colW + 14) : 6;
         const y = h ? 14 : 14 + zi * rowH;
         const w = h ? colW : W - 12;
-        const hh = h ? 330 : rowH - 14;
+        const hh = h ? 400 : rowH - 12;
+        const EyeIcon = z.watched ? Eye : EyeOff;
+        const pillW = z.watched ? 88 : 70;
         return (
           <g key={z.id}>
-            <rect x={x} y={y} width={w} height={hh} rx="14" fill="rgb(255 255 255 / 0.015)" stroke="rgb(255 255 255 / 0.08)" />
-            <text x={x + 16} y={y + 26} fill="#ededee" fontSize="13" fontWeight="500">{z.label}</text>
-            <text x={x + w - 16} y={y + 26} textAnchor="end" fontSize="11" fill={z.watched ? "#b4c3fb" : "#94989f"}>
-              {z.watched ? "● Sensor watching" : "○ Not watched"}
-            </text>
+            <rect x={x} y={y} width={w} height={hh} rx="20" fill="#17181c" />
+            <line x1={x + 20} y1={y + 0.5} x2={x + w - 20} y2={y + 0.5} stroke="rgb(255 255 255 / 0.07)" />
+            <text x={x + 18} y={y + 31} fill="#ededee" fontSize="14" fontWeight="500">{z.label}</text>
+            <g transform={`translate(${x + w - pillW - 14} ${y + 15})`}>
+              <rect width={pillW} height="24" rx="12" fill={z.watched ? "rgb(91 124 250 / 0.16)" : "rgb(255 255 255 / 0.05)"} />
+              <EyeIcon x="9" y="5" width="14" height="14" color={z.watched ? "#b4c3fb" : "#7d828a"} strokeWidth={2} />
+              <text x="28" y="16" fontSize="11" fill={z.watched ? "#b4c3fb" : "#94989f"}>{z.watched ? "Watched" : "Blind"}</text>
+            </g>
             {h && (
-              <path
-                d={`M ${x + w / 2} ${y + hh} C ${x + w / 2} ${routerY - 20}, ${routerX} ${y + hh + 20}, ${routerX} ${routerY - 16}`}
-                fill="none"
-                stroke={z.watched ? "#5b7cfa" : "#3c4047"}
-                strokeWidth={z.watched ? 2 : 1.5}
-                strokeDasharray={z.watched ? undefined : "3 5"}
+              <UpLink
+                d={`M ${x + w / 2} ${y + hh} C ${x + w / 2} ${routerY - 30}, ${routerX} ${y + hh + 30}, ${routerX} ${routerY - 26}`}
+                watched={z.watched}
+                reduced={reduced}
               />
             )}
           </g>
         );
       })}
 
+      {/* router hub */}
       {h && (
         <g>
-          <rect x={routerX - 64} y={routerY - 16} width="128" height="34" rx="8" fill="#1a1c20" stroke="#3c4047" />
-          <text x={routerX} y={routerY + 5} textAnchor="middle" fontSize="12" fill="#ededee">Router</text>
+          <circle cx={routerX} cy={routerY} r="34" fill="rgb(91 124 250 / 0.08)" />
+          <circle cx={routerX} cy={routerY} r="24" fill="#202126" filter={`url(#lift-${orientation})`} />
+          <NetworkIcon x={routerX - 9} y={routerY - 9} width="18" height="18" color="#b4c3fb" strokeWidth={1.8} />
+          <text x={routerX + 44} y={routerY + 4} fontSize="12" fill="#a6a9af">Router · blocks are enforced here</text>
         </g>
       )}
 
-      {/* links */}
-      {declaredLinks.map((l) => (
-        <path key={l.join()} d={path(l)} fill="none" stroke="#7d828a" strokeOpacity="0.7" strokeWidth="1.4" />
-      ))}
-      {undeclaredLinks.map((l) => (
-        <path key={l.join()} d={path(l)} fill="none" stroke="#e05252" strokeWidth="1.8" strokeDasharray="6 4" className="animate-dash" />
-      ))}
-      {blocked.slice(0, h ? 3 : 2).map((ip) => {
-        const n = byId(ip);
-        const proxy = byId("edge-proxy");
-        if (!n || !proxy) return null;
-        return <path key={ip} d={path([ip, "edge-proxy", "tcp", 8080])} fill="none" stroke="#e05252" strokeOpacity="0.35" strokeWidth="1.2" strokeDasharray="2 4" />;
+      {/* declared + outsider links */}
+      {[...declaredLinks, ...outsiderLinks].map((l) => {
+        const d = path(l);
+        const outsider = outsiderLinks.includes(l);
+        return (
+          <g key={`d-${l.join()}`} opacity={touches(l) ? 1 : 0.12} className="transition-opacity duration-300">
+            <path d={d} fill="none" stroke={outsider ? "rgb(224 82 82 / 0.4)" : "#4a4e55"} strokeWidth="2" strokeLinecap="round" strokeDasharray={outsider ? "2 5" : undefined} />
+            {!reduced && !outsider && (
+              <circle r="3" fill="#b4c3fb">
+                <animateMotion dur={`${3 + (l[3] % 5) * 0.4}s`} repeatCount="indefinite" path={d} />
+              </circle>
+            )}
+          </g>
+        );
+      })}
+
+      {/* undeclared links */}
+      {undeclaredLinks.map((l) => {
+        const d = path(l);
+        return (
+          <g key={`u-${l.join()}`} opacity={touches(l) ? 1 : 0.12} className="transition-opacity duration-300">
+            <path d={d} fill="none" stroke="#e05252" strokeWidth="2" strokeDasharray="6 5" strokeLinecap="round" className="animate-dash" />
+            {!reduced && (
+              <circle r="3.5" fill="#e05252">
+                <animateMotion dur="2.4s" repeatCount="indefinite" path={d} />
+              </circle>
+            )}
+          </g>
+        );
       })}
 
       {/* nodes */}
-      {nodes.map((n) => (
-        <g key={n.id} transform={`translate(${n.x - nodeW / 2} ${n.y - nodeH / 2})`}>
-          <rect width={nodeW} height={nodeH} rx="9" fill={n.blocked ? "#1d1416" : "#17181c"} stroke={n.blocked ? "#e05252" : "rgb(255 255 255 / 0.14)"} />
-          <rect x="0" y="9" width="3" height={nodeH - 18} rx="1.5" fill={n.color} />
-          <text x="12" y={h ? 19 : 19} fontSize={h ? 12.5 : 11} fill="#ededee" fontFamily="var(--font-geist-mono)">
-            {h ? n.id : n.id.length > 12 ? `${n.id.slice(0, 11)}…` : n.id}
-          </text>
-          <text x="12" y={h ? 35 : 34} fontSize={h ? 11 : 10} fill={n.blocked ? "#e05252" : "#94989f"} fontFamily="var(--font-geist-mono)">
-            {n.blocked ? "blocked" : n.sub}
-          </text>
-        </g>
-      ))}
+      {nodes.map((n) => {
+        const Icon = n.icon;
+        const isSel = selected === n.id;
+        const linked = allLinks.some((l) => (l[0] === selected && l[1] === n.id) || (l[1] === selected && l[0] === n.id));
+        const dim = selected !== null && !isSel && !linked;
+        const label = h ? n.id : n.id.length > 11 ? `${n.id.slice(0, 10)}…` : n.id;
+        const box = h ? 34 : 28;
+        return (
+          <g
+            key={n.id}
+            transform={`translate(${n.x - nodeW / 2} ${n.y - nodeH / 2})`}
+            className="cursor-pointer outline-none transition-opacity duration-300"
+            opacity={dim ? 0.3 : 1}
+            onClick={(e) => {
+              e.stopPropagation();
+              onSelect(isSel ? null : n.id);
+            }}
+            role="button"
+            aria-label={`${n.id}${n.blocked ? ", blocked" : ""}`}
+            aria-pressed={isSel}
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                onSelect(isSel ? null : n.id);
+              }
+            }}
+          >
+            <rect
+              width={nodeW}
+              height={nodeH}
+              rx={h ? 16 : 14}
+              fill={n.blocked ? "#251719" : "#212227"}
+              stroke={isSel ? "#5b7cfa" : n.blocked ? "rgb(224 82 82 / 0.55)" : "transparent"}
+              strokeWidth="1.5"
+              filter={`url(#lift-${orientation})`}
+            />
+            <line x1="14" y1="0.75" x2={nodeW - 14} y2="0.75" stroke="rgb(255 255 255 / 0.09)" />
+            <rect x={h ? 10 : 8} y={(nodeH - box) / 2} width={box} height={box} rx={h ? 11 : 9} fill={n.color} fillOpacity="0.16" />
+            <Icon x={(h ? 10 : 8) + (box - 18) / 2} y={(nodeH - 18) / 2} width="18" height="18" color={n.color} strokeWidth={1.8} />
+            <text x={h ? 54 : 44} y={h ? 24 : 21} fontSize={h ? 13 : 11} fill="#ededee" fontFamily="var(--font-geist-mono)">{label}</text>
+            <text x={h ? 54 : 44} y={h ? 40 : 36} fontSize={h ? 11 : 10} fill={n.blocked ? "#f08a8a" : "#94989f"} fontFamily="var(--font-geist-mono)">
+              {n.sub}
+            </text>
+          </g>
+        );
+      })}
     </svg>
   );
 }
 
-/* ---------------- Attackers ---------------- */
+function UpLink({ d, watched, reduced }: { d: string; watched: boolean; reduced: boolean }) {
+  return (
+    <g>
+      <path d={d} fill="none" stroke={watched ? "rgb(91 124 250 / 0.55)" : "#34373d"} strokeWidth={watched ? 2.5 : 2} strokeDasharray={watched ? undefined : "3 6"} strokeLinecap="round" />
+      {watched && !reduced && (
+        <circle r="3" fill="#5b7cfa">
+          <animateMotion dur="2.8s" repeatCount="indefinite" path={d} />
+        </circle>
+      )}
+    </g>
+  );
+}
+
+/* ---------------- attackers ---------------- */
 
 const statusStyle: Record<Attacker["status"], string> = {
-  blocked: "border-critical/40 bg-critical/10 text-critical",
-  pending: "border-high/40 bg-high/10 text-high",
-  watching: "border-white/[0.14] bg-white/[0.04] text-muted",
+  blocked: "bg-critical/15 text-[#f08a8a]",
+  pending: "bg-high/15 text-high",
+  watching: "bg-white/[0.07] text-muted",
 };
 
 function AttackersTable({ attackers, now }: { attackers: Attacker[]; now: number | null }) {
   return (
-    <Widget title="Known attackers" hint="Each repeat block doubles the block length" bodyClassName="p-0 pt-3">
+    <Widget title="Known attackers" icon={Users} tone="#e05252" hint="Each repeat block doubles the block length" bodyClassName="p-0 pt-3">
       <table className="w-full table-fixed text-sm">
-        <thead className="border-y border-white/[0.08] text-left text-xs text-muted">
+        <thead className="text-left text-xs text-muted">
           <tr>
-            <th className="px-5 py-3 font-normal">Source</th>
+            <th className="px-5 py-3 font-normal sm:px-6">Source</th>
             <th className="w-[104px] py-3 font-normal">Status</th>
             <th className="hidden py-3 font-normal md:table-cell">Detected by</th>
             <th className="hidden w-[96px] py-3 font-normal sm:table-cell">Incidents</th>
-            <th className="hidden w-[130px] py-3 font-normal lg:table-cell">Next block</th>
+            <th className="hidden w-[150px] py-3 font-normal lg:table-cell">Next block</th>
             <th className="hidden w-[150px] py-3 font-normal sm:table-cell">Last 2 hours</th>
-            <th className="hidden w-[96px] py-3 pr-5 font-normal xl:table-cell">Last seen</th>
+            <th className="hidden w-[100px] py-3 pr-6 font-normal xl:table-cell">Last seen</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-white/[0.06]">
+        <tbody className="[&>tr]:border-t [&>tr]:border-white/[0.05]">
           {attackers.map((a) => (
-            <tr key={a.ip}>
-              <td className="px-5 py-3">
+            <tr key={a.ip} className="transition-colors hover:bg-white/[0.02]">
+              <td className="px-5 py-3.5 sm:px-6">
                 <p className="truncate font-mono text-sm text-fg">{a.ip}</p>
                 <p className="truncate text-xs text-subtle">{a.asset_id ? `Declared asset · ${a.asset_id}` : "Outsider"}</p>
               </td>
-              <td className="py-3">
-                <span className={cn("inline-flex rounded-full border px-2 py-0.5 text-xs capitalize", statusStyle[a.status])}>{a.status}</span>
+              <td className="py-3.5">
+                <span className={cn("inline-flex rounded-full px-2.5 py-0.5 text-xs capitalize", statusStyle[a.status])}>{a.status}</span>
               </td>
-              <td className="hidden py-3 md:table-cell">
+              <td className="hidden py-3.5 md:table-cell">
                 <p className="truncate text-sm text-muted">{a.rule_ids.map((r) => ruleInfo[r].short).join(", ")}</p>
               </td>
-              <td className="hidden py-3 text-fg tabular-nums sm:table-cell">{a.incidents.length}</td>
-              <td className="hidden py-3 text-xs text-muted lg:table-cell">
+              <td className="hidden py-3.5 text-fg tabular-nums sm:table-cell">{a.incidents.length}</td>
+              <td className="hidden py-3.5 text-xs text-muted lg:table-cell">
                 {a.block_count === 0 ? "15 min" : `${15 * 2 ** a.block_count} min`}
                 {a.block_count > 0 && <span className="ml-1 text-subtle">(×{a.block_count} before)</span>}
               </td>
-              <td className="hidden py-3 sm:table-cell">
+              <td className="hidden py-3.5 sm:table-cell">
                 <Sparkline data={a.activity} hot={a.status === "blocked"} />
               </td>
-              <td className="hidden py-3 pr-5 text-xs text-subtle xl:table-cell">{ago(a.last_seen, now)}</td>
+              <td className="hidden py-3.5 pr-6 text-xs text-subtle xl:table-cell">{ago(a.last_seen, now)}</td>
             </tr>
           ))}
         </tbody>
@@ -233,13 +452,15 @@ function AttackersTable({ attackers, now }: { attackers: Attacker[]; now: number
 }
 
 function Sparkline({ data, hot }: { data: number[]; hot: boolean }) {
-  const w = 120, hgt = 26;
+  const w = 120, hgt = 28;
   const max = Math.max(1, ...data);
-  const pts = data.map((v, i) => `${(i / (data.length - 1)) * w},${hgt - 2 - (v / max) * (hgt - 4)}`).join(" ");
+  const pts = data.map((v, i) => [(i / (data.length - 1)) * w, hgt - 3 - (v / max) * (hgt - 6)] as const);
+  const last = pts[pts.length - 1];
+  const color = hot ? "#e05252" : "#7d828a";
   return (
-    <svg viewBox={`0 0 ${w} ${hgt}`} className="h-[26px] w-[120px]" aria-hidden>
-      <polyline points={pts} fill="none" stroke={hot ? "#e05252" : "#7d828a"} strokeWidth="1.5" strokeLinejoin="round" />
+    <svg viewBox={`0 0 ${w} ${hgt}`} className="h-7 w-[120px] overflow-visible" aria-hidden>
+      <polyline points={pts.map(([x, y]) => `${x},${y}`).join(" ")} fill="none" stroke={color} strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round" />
+      <circle cx={last[0]} cy={last[1]} r="2.5" fill={color} />
     </svg>
   );
 }
-

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, ChevronRight } from "lucide-react";
+import { Activity, ArrowRight, Ban, BellRing, ChevronRight, Clock3, FolderKanban, Radar, ShieldCheck, Sparkles, Swords, Timer } from "lucide-react";
 import { AlertActivityChart } from "@/components/alpha/activity-chart";
 import { AgentStatus } from "@/components/alpha/live";
 import { BigStat, Donut, Legend, PageTitle, SeverityTag, VerdictTag, Widget, WidgetLink } from "@/components/alpha/ui";
@@ -57,14 +57,14 @@ export function OverviewView() {
       </PageTitle>
 
       {/* attention */}
-      <section aria-label="Needs your attention" className="glass-card flex flex-col gap-3 rounded-2xl p-4 sm:flex-row sm:items-center sm:gap-2 sm:p-2 sm:pl-5">
+      <section aria-label="Needs your attention" className="clay flex flex-col gap-3 !rounded-[28px] p-4 sm:flex-row sm:items-center sm:gap-2 sm:p-2.5 sm:pl-6">
         <p className="shrink-0 text-sm font-medium text-fg sm:mr-3">Needs your attention</p>
         <div className="grid flex-1 gap-2 sm:flex sm:flex-wrap">
           {attention.map((a) => (
             <Link
               key={a.label}
               href={a.href}
-              className="group flex items-center gap-2.5 rounded-lg border border-white/[0.09] bg-black/25 px-3 py-2 text-sm text-muted transition-colors hover:border-border-strong hover:text-fg"
+              className="clay-raised group flex items-center gap-2.5 rounded-full px-4 py-2.5 text-sm text-muted hover:text-fg"
             >
               <span className={`size-1.5 rounded-full ${a.tone}`} />
               <span className="font-medium text-fg tabular-nums">{a.n}</span> {a.label}
@@ -76,18 +76,19 @@ export function OverviewView() {
 
       {/* KPI strip */}
       <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-6">
-        <BigStat label="New alerts" hint="Since the run started" value={formatNumber(s.kpis.alerts)} href="/dashboard/detections" />
-        <BigStat label="Incidents" hint="Current report window" value={s.kpis.incidents} href="/dashboard/detections" />
-        <BigStat label="IPs blocked" hint="Enforced at the router" value={s.kpis.blocked} href="/dashboard/response" />
-        <BigStat label="Awaiting approval" hint="Held by safety rules" value={s.kpis.pending} tone={s.kpis.pending > 0 ? "warn" : undefined} href="/dashboard/response" />
-        <BigStat label="Router drops" hint="Packets stopped by blocks" value={<CompactNum n={s.kpis.router_drops} />} />
-        <BigStat label="Sensor loss" hint="Kernel drops · 0 is healthy" value={s.kpis.kernel_drops} tone={s.kpis.kernel_drops === 0 ? "ok" : "bad"} href="/dashboard/coverage" />
+        <BigStat label="New alerts" hint="Since the run started" icon={BellRing} value={formatNumber(s.kpis.alerts)} href="/dashboard/detections" />
+        <BigStat label="Incidents" hint="Current report window" icon={FolderKanban} value={s.kpis.incidents} href="/dashboard/detections" />
+        <BigStat label="IPs blocked" hint="Enforced at the router" icon={Ban} value={s.kpis.blocked} href="/dashboard/response" />
+        <BigStat label="Awaiting approval" hint="Held by safety rules" icon={Clock3} value={s.kpis.pending} tone={s.kpis.pending > 0 ? "warn" : undefined} href="/dashboard/response" />
+        <BigStat label="Router drops" hint="Packets stopped by blocks" icon={ShieldCheck} value={<CompactNum n={s.kpis.router_drops} />} />
+        <BigStat label="Sensor loss" hint="Kernel drops · 0 is healthy" icon={Radar} value={s.kpis.kernel_drops} tone={s.kpis.kernel_drops === 0 ? "ok" : "bad"} href="/dashboard/coverage" />
       </div>
 
       {/* activity + recent */}
       <div className="grid gap-4 xl:grid-cols-3">
         <Widget
           title="Alert activity"
+          icon={Activity}
           hint="Alerts per hour, last 24 hours, by sensor severity"
           className="xl:col-span-2"
           action={<Legend className="hidden grid-flow-col sm:grid" items={(["high", "medium", "low"] as const).map((k) => ({ label: severityInfo[k].label, color: severityInfo[k].color }))} />}
@@ -96,26 +97,30 @@ export function OverviewView() {
           <AlertActivityChart />
         </Widget>
 
-        <Widget title="Most recent detections" action={<WidgetLink href="/dashboard/detections" />} bodyClassName="px-3 pt-2 pb-3">
-          <ul className="divide-y divide-white/[0.06]">
+        <Widget title="Most recent detections" icon={BellRing} tone="#e05252" action={<WidgetLink href="/dashboard/detections" />} bodyClassName="px-3 pt-3 pb-3">
+          <ul className="space-y-1">
             {s.alerts.slice(0, 5).map((a) => (
               <li key={a.incident_id}>
                 <Link
                   href={`/dashboard/detections?alert=${encodeURIComponent(a.incident_id)}`}
-                  className="group flex items-center gap-3 rounded-lg px-2 py-2.5 hover:bg-white/[0.04]"
+                  className="group flex items-center gap-3 rounded-2xl px-3 py-2.5 transition-colors hover:bg-white/[0.04]"
                 >
                   <SeverityTag severity={a.severity} compact />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm text-fg">{ruleInfo[a.rule_id].name}</p>
-                    <p className="truncate font-mono text-xs text-subtle">
-                      {a.src_ip} → {a.dst}
+                    <p className="flex items-baseline gap-2">
+                      <span className="truncate text-sm text-fg">{ruleInfo[a.rule_id].name}</span>
+                      <span className="ml-auto shrink-0 text-xs text-subtle tabular-nums" title={a.alerted_at}>
+                        {live ? ago(a.alerted_at, s.now) : clock(a.alerted_at, live, false)}
+                      </span>
                     </p>
-                  </div>
-                  <div className="hidden shrink-0 flex-col items-end gap-1 sm:flex">
-                    <VerdictTag assessment={a.investigation?.assessment} />
-                    <span className="text-xs text-subtle tabular-nums" title={a.alerted_at}>
-                      {live ? ago(a.alerted_at, s.now) : clock(a.alerted_at, live, false)}
-                    </span>
+                    <p className="mt-1 flex items-center gap-2">
+                      <span className="truncate font-mono text-xs text-subtle">
+                        {a.src_ip} → {a.dst}
+                      </span>
+                      <span className="ml-auto hidden shrink-0 sm:inline-flex">
+                        <VerdictTag assessment={a.investigation?.assessment} />
+                      </span>
+                    </p>
                   </div>
                   <ChevronRight className="size-4 shrink-0 text-subtle group-hover:text-fg" />
                 </Link>
@@ -127,7 +132,7 @@ export function OverviewView() {
 
       {/* three donuts / bars */}
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        <Widget title="Alerts by detector" hint="Which Side A rule fired">
+        <Widget title="Alerts by detector" icon={Radar} tone="#c5c8cd" hint="Which Side A rule fired">
           <div className="flex flex-1 flex-col items-center gap-5 sm:flex-row xl:flex-col 2xl:flex-row">
             <div className="w-44 shrink-0">
               <Donut data={detectorData} center={s.alerts.length} caption="recent alerts" />
@@ -136,14 +141,14 @@ export function OverviewView() {
           </div>
         </Widget>
 
-        <Widget title="AI verdicts" hint="Side B's read of each investigated alert">
+        <Widget title="AI verdicts" icon={Sparkles} hint="Side B's read of each investigated alert">
           <div className="flex flex-1 flex-col items-center gap-5 sm:flex-row xl:flex-col 2xl:flex-row">
             <div className="w-44 shrink-0">
               <Donut data={verdicts} center={investigated} caption="investigated" />
             </div>
             <Legend className="w-full" items={verdicts} />
           </div>
-          <p className="mt-4 border-t border-white/[0.07] pt-3 text-xs text-subtle">The AI only reads evidence. It can flag a block for review but never blocks.</p>
+          <p className="clay-well mt-5 rounded-2xl px-4 py-3 text-xs leading-relaxed text-muted">The AI only reads evidence. It can flag a block for review but never blocks.</p>
         </Widget>
 
         <TimeToBlock className="md:col-span-2 xl:col-span-1" />
@@ -171,7 +176,7 @@ function TimeToBlock({ className }: { className?: string }) {
   const sorted = [...responseTimes].map((r) => r.enforced).sort((a, b) => a - b);
   const median = sorted[Math.floor(sorted.length / 2)];
   return (
-    <Widget title="Detection to block" hint="Seconds from the first packet to the router block" className={className}>
+    <Widget title="Detection to block" icon={Timer} tone="#4ba57e" hint="Seconds from the first packet to the router block" className={className}>
       <p className="text-5xl leading-none font-extralight tracking-[-0.04em] tabular-nums">
         {median.toFixed(1)}
         <span className="ml-1 text-lg text-muted">s median</span>
@@ -185,9 +190,9 @@ function TimeToBlock({ className }: { className?: string }) {
                 {ruleInfo[r.rule].short} · <span className="text-fg tabular-nums">{r.enforced.toFixed(1)} s</span>
               </span>
             </div>
-            <div className="flex h-2 overflow-hidden rounded-full bg-surface-2">
-              <span className="meter-in h-full bg-slate" style={{ width: `${(r.requested / max) * 100}%` }} />
-              <span className="meter-in h-full bg-brand" style={{ width: `${((r.enforced - r.requested) / max) * 100}%`, animationDelay: "0.3s" }} />
+            <div className="clay-well flex h-2.5 overflow-hidden rounded-full">
+              <span className="meter-in h-full rounded-l-full bg-slate" style={{ width: `${(r.requested / max) * 100}%` }} />
+              <span className="meter-in h-full rounded-r-full bg-brand" style={{ width: `${((r.enforced - r.requested) / max) * 100}%`, animationDelay: "0.3s" }} />
             </div>
           </li>
         ))}
@@ -215,6 +220,8 @@ function CampaignSummary() {
   return (
     <Widget
       title="Attack campaign results"
+      icon={Swords}
+      tone="#df8740"
       hint={`${campaign.length} scripted network attacks against the lab, before and after loading ET Open`}
       action={<WidgetLink href="/dashboard/coverage">Every attack</WidgetLink>}
     >
@@ -226,12 +233,12 @@ function CampaignSummary() {
                 <span className="text-fg">{r.date}</span>
                 <span className="text-xs text-subtle">{r.label}</span>
               </p>
-              <div className="flex h-7 gap-0.5 overflow-hidden rounded-md">
+              <div className="clay-well flex h-9 gap-1 overflow-hidden rounded-full p-1">
                 {(Object.keys(outcomeInfo) as Outcome[]).map((k) =>
                   r.t[k] > 0 ? (
                     <span
                       key={k}
-                      className="meter-in flex items-center px-2 text-xs font-medium text-black/80 tabular-nums"
+                      className="meter-in flex items-center rounded-full px-3 text-xs font-semibold text-black/75 tabular-nums"
                       style={{ width: `${(r.t[k] / campaign.length) * 100}%`, background: outcomeInfo[k].color }}
                       title={`${outcomeInfo[k].label}: ${r.t[k]}`}
                     >
@@ -244,11 +251,11 @@ function CampaignSummary() {
           ))}
           <Legend className="grid-cols-1 sm:grid-flow-col sm:grid-cols-none sm:justify-start" items={(Object.keys(outcomeInfo) as Outcome[]).map((k) => ({ label: outcomeInfo[k].label, color: outcomeInfo[k].color }))} />
         </div>
-        <dl className="grid grid-cols-3 gap-px overflow-hidden rounded-xl border border-white/[0.09] bg-white/[0.06] lg:w-[420px]">
+        <dl className="grid grid-cols-3 gap-2 lg:w-[440px]">
           {(Object.keys(outcomeInfo) as Outcome[]).map((k) => {
             const d = after[k] - before[k];
             return (
-              <div key={k} className="bg-[#121316] px-4 py-4">
+              <div key={k} className="clay-raised rounded-2xl px-4 py-4">
                 <dt className="text-xs text-subtle">{outcomeInfo[k].label}</dt>
                 <dd className="mt-2 text-4xl font-extralight tabular-nums">{after[k]}</dd>
                 <dd className={cn("mt-1 text-xs tabular-nums", d === 0 ? "text-subtle" : (k === "missed") === d < 0 ? "text-ok" : "text-high")}>
